@@ -90,3 +90,20 @@ Executed using disposable accounts and synthetic data only; **all temporary reco
 | 13 | Cross-user workspace/resource isolation | `404` on all 4 probes | **PASS** | Foreign `workspace`, `upload`, `insight`, and `report_dl` all denied with `404`. |
 
 **Cleanup verified**: Temp PDF report (`200`), temp CSV upload + private Storage object (`200`), temp conversation (`200`), temp plan (`200`), temp workspace (`200`), and `2` disposable user rows deleted. Evaluator account and schema untouched.
+
+## 6. Phase 10 — Frontend Build, SPA Integration & Security Checks (2026-12-19)
+- `cd frontend && npm install`: **PASS** (`127` packages added, `0 vulnerabilities`).
+- `cd frontend && npm run build` (`tsc -b && vite build`): **PASS** (0 TypeScript errors, built in `8.00s`).
+  - `dist/index.html`: `1.23 kB` (`gzip: 0.63 kB`)
+  - `dist/assets/index-*.css`: `29.50 kB` (`gzip: 5.98 kB`)
+  - `dist/assets/vendor-*.js`: `52.91 kB` (`gzip: 18.63 kB`)
+  - `dist/assets/index-*.js`: `341.06 kB` (`gzip: 96.10 kB`)
+  - `dist/assets/charts-*.js`: `395.85 kB` (`gzip: 108.85 kB`)
+- FastAPI same-origin SPA serving check (via `TestClient`, no local web server started):
+  - `GET /` -> `200` (`text/html`, contains `YearLens AI`): **PASS**
+  - `GET /insights/some-id` (SPA deep-link fallback) -> `200` (`text/html`): **PASS**
+  - `GET /api/v1/auth/me` (API precedence) -> `401`: **PASS**
+  - `GET /health` (health precedence) -> `200`: **PASS**
+  - `GET /..%2F..%2F.env` (traversal blocked) -> returns SPA HTML, no `.env` leaked: **PASS**
+- Frontend secret & storage scan (`GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `sb_secret_`, `AIza*`, `localStorage`, `sessionStorage`): **PASS** (0 secrets; only comment/UI text explaining CSRF stays in memory).
+- Live Render frontend deployment & browser E2E testing: **NOT TESTED** (deferred to Phase 11/12 after owner review).

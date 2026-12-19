@@ -2,6 +2,14 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.4.0] - 2026-12-19 (Phase 10 Complete React + TypeScript + Vite + Tailwind Frontend)
+### Added
+- Built modular React 19 + TypeScript + Vite 6 + Tailwind CSS v4 frontend under `frontend/` using the **Hybrid Editorial + Analytical** design system (warm ivory `#faf7f2`, charcoal `#1f1d1a`, muted terracotta `#b5533c`, deep navy `#1b365d`, stone `#ece6dc`, `Newsreader` serif + `Inter` sans + `JetBrains Mono`).
+- Implemented typed API client (`frontend/src/api/client.ts`, `types.ts`) with `credentials: "include"`, strictly in-memory `X-CSRF-Token`, XHR upload progress, and `AuthContext`.
+- Implemented all required pages & states: `LandingPage`, `LoginPage`, `RegisterPage`, `OnboardingPage`, `DashboardPage`, `DataStudioPage`, `AnalysisPage`, `TimelinePage`, `InsightsPage`, `InsightDetailPage`, `AskYourYearPage`, `RealityCheckPage`, `YearAheadPage`, `ReportsPage`, `SettingsPage`, `NotFoundPage`, `ErrorBoundary`, responsive `AppShell` + mobile drawer, and epistemic/confidence/status/synthetic badges.
+- Verified clean production build (`tsc -b && vite build`), FastAPI same-origin SPA serving & traversal protection, and zero secrets/localStorage usage.
+- Scoped `"typeRoots": ["./node_modules/@types"]` in `tsconfig.app.json` and `tsconfig.node.json` for deterministic builds.
+
 ## [0.3.0] - 2026-12-19 (Phase 9 Live Render Deployment & 13/13 E2E API Verification)
 ### Verified
 - Live production backend deployed on Render Free plan at `https://yearlens-ai-api.onrender.com` (`status=ok`, `database=connected`, `supabase_storage_configured=true`, `gemini_configured=true`, `gemini_model=gemini-3.5-flash-lite`).
