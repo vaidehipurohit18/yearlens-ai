@@ -116,90 +116,97 @@ def ingest_bytes_into_source(
     storage_key = f"workspaces/{workspace_id}/uploads/{file_id}/{validated.safe_filename}"
     storage = get_storage_backend(cfg)
 
-    # Store original in private bucket first
+    # Store original in private bucket first; clean up if DB persistence fails
     storage.upload_bytes(storage_key, validated.data, validated.content_type)
-
-    uf = UploadedFile(
-        id=file_id,
-        workspace_id=workspace_id,
-        source_id=source.id,
-        uploaded_by_user_id=user_id,
-        original_filename=validated.original_filename,
-        safe_filename=validated.safe_filename,
-        content_type=validated.content_type,
-        extension=validated.extension,
-        size_bytes=validated.size_bytes,
-        sha256_hash=validated.sha256_hash,
-        storage_bucket=storage.bucket,
-        storage_key=storage_key,
-        processing_status="processing",
-        is_private=is_private,
-        is_synthetic=is_synthetic,
-    )
-    db.add(uf)
-    db.flush()
-
-    # Extract & normalise
-    extraction = extract_file(validated.extension, validated.data)
-    existing_hashes = set(
-        db.execute(
-            select(ExtractedRecord.record_hash).where(ExtractedRecord.workspace_id == workspace_id)
+    try:
+        uf = UploadedFile(
+            id=file_id,
+            workspace_id=workspace_id,
+            source_id=source.id,
+            uploaded_by_user_id=user_id,
+            original_filename=validated.original_filename,
+            safe_filename=validated.safe_filename,
+            content_type=validated.content_type,
+            extension=validated.extension,
+            size_bytes=validated.size_bytes,
+            sha256_hash=validated.sha256_hash,
+            storage_bucket=storage.bucket,
+            storage_key=storage_key,
+            processing_status="processing",
+            is_private=is_private,
+            is_synthetic=is_synthetic,
         )
-        .scalars()
-        .all()
-    )
-    normalised, dup_records, norm_warnings = normalise_records(
-        extraction.records,
-        source_type=source.source_type,
-        existing_hashes=existing_hashes,
-    )
+        db.add(uf)
+        db.flush()
 
-    warnings = list(extraction.warnings) + norm_warnings
-    if dup_records > 0:
-        warnings.append(f"Skipped {dup_records} duplicate record(s) already present in this workspace.")
-
-    for item in normalised:
-        db.add(
-            ExtractedRecord(
-                workspace_id=workspace_id,
-                source_id=source.id,
-                uploaded_file_id=uf.id,
-                record_type=item.record_type,
-                record_date=item.record_date,
-                end_date=item.end_date,
-                record_year=item.record_year,
-                record_month=item.record_month,
-                title=item.title,
-                content=item.content,
-                numeric_value=item.numeric_value,
-                unit=item.unit,
-                currency=item.currency,
-                status=item.status,
-                category=item.category,
-                is_private=is_private,
-                attributes=item.attributes,
-                source_ref=item.source_ref,
-                record_hash=item.record_hash,
-                extraction_status=item.extraction_status,
-                is_synthetic=is_synthetic,
+        # Extract & normalise
+        extraction = extract_file(validated.extension, validated.data)
+        existing_hashes = set(
+            db.execute(
+                select(ExtractedRecord.record_hash).where(ExtractedRecord.workspace_id == workspace_id)
             )
+            .scalars()
+            .all()
+        )
+        normalised, dup_records, norm_warnings = normalise_records(
+            extraction.records,
+            source_type=source.source_type,
+            existing_hashes=existing_hashes,
         )
 
-    uf.record_count = len(normalised)
-    uf.skipped_count = extraction.skipped_count + dup_records
-    uf.extraction_errors = list(extraction.errors)
-    uf.extraction_warnings = warnings
+        warnings = list(extraction.warnings) + norm_warnings
+        if dup_records > 0:
+            warnings.append(f"Skipped {dup_records} duplicate record(s) already present in this workspace.")
 
-    if extraction.errors and uf.record_count == 0:
-        uf.processing_status = "failed"
-    elif extraction.is_partial or extraction.errors or any(n.extraction_status != "valid" for n in normalised):
-        uf.processing_status = "partial"
-    else:
-        uf.processing_status = "completed"
+        for item in normalised:
+            db.add(
+                ExtractedRecord(
+                    workspace_id=workspace_id,
+                    source_id=source.id,
+                    uploaded_file_id=uf.id,
+                    record_type=item.record_type,
+                    record_date=item.record_date,
+                    end_date=item.end_date,
+                    record_year=item.record_year,
+                    record_month=item.record_month,
+                    title=item.title,
+                    content=item.content,
+                    numeric_value=item.numeric_value,
+                    unit=item.unit,
+                    currency=item.currency,
+                    status=item.status,
+                    category=item.category,
+                    is_private=is_private,
+                    attributes=item.attributes,
+                    source_ref=item.source_ref,
+                    record_hash=item.record_hash,
+                    extraction_status=item.extraction_status,
+                    is_synthetic=is_synthetic,
+                )
+            )
 
-    db.commit()
-    db.refresh(uf)
-    return uf
+        uf.record_count = len(normalised)
+        uf.skipped_count = extraction.skipped_count + dup_records
+        uf.extraction_errors = list(extraction.errors)
+        uf.extraction_warnings = warnings
+
+        if extraction.errors and uf.record_count == 0:
+            uf.processing_status = "failed"
+        elif extraction.is_partial or extraction.errors or any(n.extraction_status != "valid" for n in normalised):
+            uf.processing_status = "partial"
+        else:
+            uf.processing_status = "completed"
+
+        db.commit()
+        db.refresh(uf)
+        return uf
+    except Exception:
+        db.rollback()
+        try:
+            storage.delete_object(storage_key)
+        except Exception:
+            pass
+        raise
 
 
 @router.post("", response_model=UploadedFileResponse, status_code=status.HTTP_201_CREATED)

@@ -5,13 +5,13 @@
 **Test Runner**: `pytest 8.3.5`  
 **OpenAPI Surface Verified**: **40 paths**, **54 operations**
 
-## 1. Automated Unit & Integration Tests (Executed — Mocked External Providers)
+## 1. Automated Unit & Integration Tests (Executed — Post-Phase 8 Fixes)
 Command: `backend\.venv\Scripts\pytest.exe -v`  
 Database: Isolated temporary SQLite per test (`PRAGMA foreign_keys=ON`)  
 Storage: `InMemoryStorageBackend`  
-AI Provider: `FakeGeminiClient` (test double — **does NOT verify live Gemini API**)
+AI Provider: `FakeGeminiClient` (test double — live Gemini verified separately below)
 
-**Result: 17 passed, 1 upstream warning, 0 failed in 11.78s**
+**Result: 17 passed, 1 upstream warning, 0 failed in 12.70s**
 
 | Test File | Test Name | Status |
 |---|---|---|
@@ -36,30 +36,32 @@ AI Provider: `FakeGeminiClient` (test double — **does NOT verify live Gemini A
 Known warning (upstream, non-blocking):
 - `starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated`
 
-## 2. Database Migration Verification (SQLite Only — NOT Proof of PostgreSQL Compatibility)
-- `alembic revision --autogenerate -m "initial_schema"` -> `4baaccddef31_initial_schema.py` (16 tables + indexes)
-- `alembic upgrade head` -> PASSED (SQLite)
-- `alembic downgrade base` -> PASSED (SQLite)
-- `alembic upgrade head` -> PASSED (SQLite)
-
-## 3. Live Provider Verification Results (2026-12-19)
+## 2. Live Provider Verification Results (2026-12-19)
 
 | # | Check | Status | Details (Non-Secret) |
 |---|---|---|---|
-| 1 | Supabase PostgreSQL connection & SSL | **FAIL** | Reached `aws-1-eu-west-2.pooler.supabase.com:5432` as `postgres.zogorpctqczdqljlnjmb` (`sslmode=require`), but rejected with `psycopg.OperationalError: FATAL: password authentication failed for user "postgres"`. URL syntax verified clean. |
-| 2 | Live Alembic migration (`upgrade head`) | **BLOCKED** | Blocked by PostgreSQL password authentication failure. No tables modified. |
-| 3 | Live schema & indexes (16 tables) | **BLOCKED** | Blocked by PostgreSQL password authentication failure. |
-| 4 | Live PostgreSQL CRUD roundtrip | **BLOCKED** | Blocked by PostgreSQL password authentication failure. |
-| 5 | Supabase Storage authentication | **PASS** | Server-side secret key (`sb_secret_*` format, 41 chars) authenticated cleanly against `GET /storage/v1/bucket/yearlens-private` (HTTP `200`). |
-| 6 | Private bucket verification | **PASS** | `bucket_id=yearlens-private`, `public=False`, `file_size_limit=10485760` (10 MB). Unauthenticated `/object/public/...` request was denied (HTTP `>=400`). |
-| 7 | Private Storage upload & list verify | **PASS** | Uploaded temporary object under `_healthcheck/<uuid>.txt` via `SupabaseStorageBackend` and confirmed present via authenticated list API. |
-| 8 | Signed download URL | **PASS** | Created 60s signed URL via `SupabaseStorageBackend.create_signed_url` (URL redacted) and verified downloaded bytes matched uploaded payload identically. |
-| 9 | Private Storage deletion | **PASS** | Deleted temporary object via `SupabaseStorageBackend.delete_object` and confirmed absent via authenticated list API. |
-| 10 | Real Gemini API structured-output | **PASS** (`gemini-3.5-flash-lite`) | Configured `.env` value `gemini-2.5-flash-lite` returned `404 NOT_FOUND` ("no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"), cleanly mapped to `AIUnavailableError`. Retested with existing `GoogleGenAIClient` + `gemini-3.5-flash-lite` and `InsightInterpretationAIOutput` schema: **PASS** (`classification=FACT`, exact cited UUID matched, `prompt=103`, `completion=102`, `total=205` tokens). |
+| 1 | Supabase PostgreSQL connection & TLS | **PASS** | Connected to `aws-1-eu-west-2.pooler.supabase.com:5432` as `postgres.zogorpctqczdqljlnjmb` (PostgreSQL `17.12`). Client-side TLS confirmed (`pgconn.ssl_in_use=True`; `pg_stat_ssl` reports internal pooler-to-DB hop as `False`, expected with Supavisor). |
+| 2 | Live Alembic migration (`upgrade head`) | **PASS** | Empty `public` schema confirmed (0 tables) before migrating. Executed `alembic upgrade head` -> `4baaccddef31 (head)`. |
+| 3 | Live schema & indexes | **PASS** | Verified **16/16 ORM tables** (`missing=[]`) and **17/17 key indexes** (`missing=[]`). |
+| 4 | Live PostgreSQL CRUD roundtrip | **PASS** | `CREATE`/`READ`/`UPDATE`/`DELETE` verified via SQLAlchemy session on temporary user + workspace + membership; all test records deleted and verified absent. |
+| 5 | Supabase Storage authentication | **PASS** | `sb_secret_*` key authenticated against `GET /storage/v1/bucket/yearlens-private` (HTTP `200`). |
+| 6 | Private bucket verification | **PASS** | `public=False`, `file_size_limit=10485760` (10 MB). Unauthenticated `/object/public/...` request denied (`HTTP >=400`). |
+| 7 | Private Storage upload & list verify | **PASS** | Uploaded temporary object under `_healthcheck/<uuid>.txt` via `SupabaseStorageBackend` and confirmed via list API. |
+| 8 | Signed download URL | **PASS** | Generated 60s signed URL (redacted) and confirmed byte-exact download. |
+| 9 | Private Storage deletion | **PASS** | Deleted temporary object and confirmed absent via list API. |
+| 10 | Real Gemini API structured-output | **PASS** (`gemini-3.5-flash-lite`) | `gemini-2.5-flash-lite` returned `404 NOT_FOUND` (deprecated for new users); cleanly caught as `AIUnavailableError`. `gemini-3.5-flash-lite` via `GoogleGenAIClient` returned valid `InsightInterpretationAIOutput` (`classification=FACT`, exact UUID cited, `205` total tokens). |
 
-### Accessible Flash-Lite Models Observed
-`models/gemini-flash-lite-latest`, `models/gemini-2.5-flash-lite` (returns 404 on generation for new users), `models/gemini-3.1-flash-lite-preview`, `models/gemini-3.1-flash-lite`, `models/gemini-3.1-flash-lite-image`, `models/gemini-3.5-flash-lite`, `models/gemini-3.8-flash-lite-tts`.
+## 3. Phase 8 Backend Acceptance Audit Findings & Fixes
+- **Fixed — Render Free-tier compatibility**: Removed `preDeployCommand` (paid-only on Render) from `render.yaml`; moved `alembic upgrade head &&` into `startCommand`.
+- **Fixed — SPA path prefix hardening**: Replaced `str(candidate).startswith(...)` with `candidate.is_relative_to(...)` in `backend/app/main.py`.
+- **Fixed — Orphaned storage cleanup**: Added rollback + best-effort `storage.delete_object()` in `uploads.py` and `reports.py` if DB persistence fails after uploading bytes.
+- **Fixed — Default Gemini model alignment**: Updated `gemini-2.5-flash` -> `gemini-3.5-flash-lite` in `config.py`, `render.yaml`, and `.env.example`.
+- **Noted (non-blocking minor observations)**:
+  - `GET /health` returns HTTP `200` with `"status": "degraded"` on DB blip (prevents Render restart loops while reporting status honestly).
+  - `auth_rate_limiter` is in-memory (appropriate for single-instance Render Free Web Service; not distributed).
+  - `exclude_private=True` excludes private insights/excerpts in PDF reports, though aggregate workspace counts in `summary_payload` come from the latest `AnalysisRun`.
+  - Project-root `.env` still showed `GEMINI_MODEL=gemini-2.5-flash-lite` during Phase 4 inspection; owner should save `gemini-3.5-flash-lite` locally.
 
 ## 4. Security & Hygiene Notes
-- Zero credentials, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs are stored in tracked files or docs.
+- Zero credentials, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs appear in tracked files or docs.
 - Local `.env` remains gitignored and untracked.

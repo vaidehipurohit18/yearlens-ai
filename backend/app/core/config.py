@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     # Google Gemini API (official google-genai SDK)
     gemini_api_key: SecretStr = Field(default=SecretStr(""))
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_timeout_seconds: int = 45
     gemini_max_retries: int = 2
     gemini_max_prompt_chars: int = 60000

@@ -217,10 +217,11 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
                         message="The requested resource could not be found.",
                         status_code=404,
                     )
-                candidate = (dist_path / full_path).resolve()
-                if str(candidate).startswith(str(dist_path.resolve())) and candidate.is_file():
+                resolved_root = dist_path.resolve()
+                candidate = (resolved_root / full_path).resolve()
+                if candidate.is_relative_to(resolved_root) and candidate.is_file():
                     return FileResponse(str(candidate))
-                return FileResponse(str(dist_path / "index.html"))
+                return FileResponse(str(resolved_root / "index.html"))
 
     return app
 

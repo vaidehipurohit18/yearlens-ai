@@ -157,26 +157,33 @@ def generate_report(
     storage_key = f"workspaces/{ws.id}/reports/{report_id}/yearlens_{payload.target_year}.pdf"
     storage = get_storage_backend(settings)
     storage.upload_bytes(storage_key, pdf_bytes, "application/pdf")
-
-    rep = Report(
-        id=report_id,
-        workspace_id=ws.id,
-        created_by_user_id=user.id,
-        analysis_run_id=latest_run.id,
-        action_plan_id=plan.id if plan else None,
-        target_year=payload.target_year,
-        title=report_title[:240],
-        exclude_private=payload.exclude_private,
-        storage_bucket=storage.bucket,
-        storage_key=storage_key,
-        size_bytes=len(pdf_bytes),
-        sha256_hash=sha256_bytes(pdf_bytes),
-        status="generated",
-    )
-    db.add(rep)
-    db.commit()
-    db.refresh(rep)
-    return _serialize_report(rep)
+    try:
+        rep = Report(
+            id=report_id,
+            workspace_id=ws.id,
+            created_by_user_id=user.id,
+            analysis_run_id=latest_run.id,
+            action_plan_id=plan.id if plan else None,
+            target_year=payload.target_year,
+            title=report_title[:240],
+            exclude_private=payload.exclude_private,
+            storage_bucket=storage.bucket,
+            storage_key=storage_key,
+            size_bytes=len(pdf_bytes),
+            sha256_hash=sha256_bytes(pdf_bytes),
+            status="generated",
+        )
+        db.add(rep)
+        db.commit()
+        db.refresh(rep)
+        return _serialize_report(rep)
+    except Exception:
+        db.rollback()
+        try:
+            storage.delete_object(storage_key)
+        except Exception:
+            pass
+        raise
 
 
 @router.get("/{report_id}", response_model=ReportResponse)
