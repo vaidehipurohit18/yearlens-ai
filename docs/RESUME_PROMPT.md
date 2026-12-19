@@ -1,13 +1,14 @@
 # YearLens AI — Resume Prompt
 
-Use this prompt once the owner updates the Render service settings and confirms redeploy of `https://yearlens-ai-api.onrender.com`:
+Use this prompt after owner approval to run **Phase 13 (Final Evaluator Readiness & Submission Package)**:
 
 > Resume work on YearLens AI in `c:\Users\Vaidehi\Documents\Vaidehi\YearLens-AI`.
 > First read `docs/PROGRESS.md`, `docs/TEST_REPORT.md`, `docs/API_CONTRACT.md`, and `docs/SECURITY.md`.
 > Current state:
-> - Backend + Frontend single-service Render config pushed to `origin/main`.
-> - `npm --prefix frontend run build` **PASS** (0 errors), `pytest` **17 passed, 0 failed**, SPA auto-detect/relative/`/api`/traversal checks **PASS**.
-> - Render service (`https://yearlens-ai-api.onrender.com`, Free plan) is awaiting owner settings update (clear Root Directory, update Build & Start commands, add `FRONTEND_DIST_DIR=../frontend/dist`) and redeploy.
-> - Next: Run **Phase 11 Part E — Live Production Verification** across all 20 checks on `https://yearlens-ai-api.onrender.com`, clean up disposable test accounts, update docs, push to GitHub, then proceed to **Phase 13 (evaluator bootstrap `evaluator@yearlens.app`)**.
+> - **FULL-STACK SINGLE-SERVICE APP LIVE & VERIFIED** on Render Free plan: `https://yearlens-ai-api.onrender.com` (deployed commit `d0eac57388a3efe3bafded70c0dc7ecf02ab9b45`).
+> - Phase 11 Part E live production verification: **21/21 HTTP/API/Security PASS** + **6/6 read-only browser UI/routing PASS** (zero JS console errors, zero secret leaks, disposable test data cleaned up).
+> - Automated backend tests: `17/17 PASS`. Frontend build: `0` TS errors.
+> - Next checkpoint (awaiting owner approval): **Phase 13 — Final Evaluator Readiness** (run `scripts/bootstrap_evaluator.py` for `evaluator@yearlens.app` with generated strong random password handed securely to owner only, verify demo workspace & evaluator flow, finalize submission README/docs).
+> - Minor non-blocking polish items: `<button>` inside `<a>` in `NotFoundPage.tsx`; manual mobile check (`390x844`).
 > - NEVER print, log, commit, or document secrets, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs.
 > - Do NOT enable billing or use paid services.

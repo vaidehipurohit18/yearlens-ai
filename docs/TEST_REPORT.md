@@ -125,4 +125,51 @@ Executed using disposable accounts and synthetic data only; **all temporary reco
   - `GET /api/v1/auth/me` -> `401`: **PASS**
   - `GET /health` -> `200`: **PASS**
   - `GET /..%2F..%2F.env` -> SPA HTML, no `.env` leaked: **PASS**
-- Live single-service Render frontend verification (Part E): **NOT TESTED** (awaiting owner Render service settings update & redeploy).
+- Live single-service Render frontend verification (Part E): **Completed below (2026-12-19)**.
+
+## 8. Phase 11 Part E — Live Single-Service Production Verification (2026-12-19)
+**Production URL**: `https://yearlens-ai-api.onrender.com`  
+**Deployed Commit**: `d0eac57388a3efe3bafded70c0dc7ecf02ab9b45`  
+**Note**: Owner-reported manual journey (registration, onboarding, demo seed 40 records/4 sources, deterministic analysis, Ask Your Year `FACT` w/ 3 citations) is logged as an observation only and verified independently below.
+
+### 8.1 Automated Live HTTP, SPA, AI & Security Suite — **21 PASS, 0 FAIL, 0 BLOCKED**
+All disposable accounts, workspace resources, 4 disposable demo Storage objects, and 2 temporary user rows were cleaned up. Existing user accounts and schema were untouched.
+
+| # | Category | Check | Status | Observed | Expected |
+|---|---|---|---|---|---|
+| 1 | SPA | `GET /` (landing & headers) | **PASS** | HTTP `200`, `title=True`, `no-cache=True`, `nosniff=True`, `XFO=DENY` | 200 HTML + security headers |
+| 2 | SPA | Static assets & secret scan | **PASS** | `charts-*.js`, `index-*.js`, `index-*.css`, `vendor-*.js` all `200`, `secret_leak=False` | All bundles 200, 0 secrets |
+| 3 | SPA | Deep-link refresh routes | **PASS** | `6/6` returned `200 text/html` (`/login`, `/register`, `/dashboard`, `/data-studio`, `/insights/...`, `/reality-check`) | All return SPA shell |
+| 4 | System | `GET /health` | **PASS** | HTTP `200`, `status=ok`, `database=connected`, `model=gemini-3.5-flash-lite` | Healthy + integrations true |
+| 5 | Security | API precedence, unauth & traversal | **PASS** | `/api=404`, `/api/v1/workspaces(unauth)=401`, `traversal_safe=True` | 404 JSON, 401, no `.env` |
+| 6 | Validation | Weak password rejected | **PASS** | HTTP `422`, `code=WEAK_PASSWORD` | 422 WEAK_PASSWORD |
+| 7 | Auth | Register, cookie flags & `/auth/me` | **PASS** | `reg=201`, `me=200`, `HttpOnly/Secure/SameSite=lax=True` | Cookie flags + persistence |
+| 8 | Security | CSRF enforcement | **PASS** | `missing=403`, `wrong=403`, `valid=200` | Reject missing/invalid |
+| 9 | Demo | Seed, idempotency & reset | **PASS** | `expected=40`, `seed1=40`, `seed2_skipped=4`, `reset=40` | Matches expected, idempotent |
+| 10 | Workspaces | Create & list workspaces | **PASS** | `create=201`, `listed=3` | Personal, demo & custom |
+| 11 | Security | File validation (`.exe` & fake PDF) | **PASS** | `exe=422`, `fake_pdf=422` | Both rejected 422 |
+| 12 | Ingestion | Private CSV upload, extract & dup | **PASS** | `upload=201`, `count=4`, `dup=409`, `fetched=4` | Extracted 4, dup 409 |
+| 13 | Analytics | Deterministic analytics accuracy | **PASS** | HTTP `200`, `total=4`, `postponed=2`, `usd=20.0` | Exact computed values |
+| 14 | AI | Gemini insights & evidence detail | **PASS** | HTTP `200`, `ai_status=completed`, `gemini-3.5-flash-lite`, `gemini=3`, `detail_ev=2` | Resolved evidence |
+| 15 | AI | Ask Your Year (live Gemini) | **PASS** | HTTP `201`, `cls=FACT`, `cited=3`, `gemini-3.5-flash-lite` | Grounded cited answer |
+| 16 | AI | Reality Check reassessment | **PASS** | HTTP `201`, `status=reassessed`, `user_context_verified_as_source=False` | Persisted separately |
+| 17 | Planning | Year Ahead generate & edit | **PASS** | `gen=201`, `patch=200` | Persisted edits |
+| 18 | Reports | PDF report & private signed download | **PASS** | `gen=201`, `sign=200`, `pdf_get=200`, `5325` bytes, `%PDF-` magic (URL redacted) | Private signed download |
+| 19 | Errors | Nonexistent resource 404 | **PASS** | HTTP `404` standard JSON error envelope | 404 error envelope |
+| 20 | Auth | Logout revokes session | **PASS** | `logout=200`, `me_after=401` | Revoked |
+| 21 | Security | Cross-user isolation (5 probes) | **PASS** | `custom_ws=404`, `demo_ws=404`, `upload=404`, `insight=404`, `report_dl=404` | All 5 denied 404 |
+
+**Cleanup verified**: Temp report (`200`), upload (`200`), conversation (`200`), plan (`200`), custom workspace (`200`), `4` disposable demo Storage objects, and `2` disposable user rows deleted.
+
+### 8.2 Read-Only Browser UI & Routing Check (`1280x800`) — **6 PASS, 0 FAIL**
+- `GET /` landing page: **PASS** (warm ivory/editorial layout, Epistemic Contract & Methodology rendered, 0 broken images, 0 horizontal overflow).
+- Click `"How it works"` → scrolls to `#methodology`: **PASS**.
+- `GET /login`: **PASS** (email/password inputs & Register link rendered).
+- Unauthenticated `GET /dashboard` → redirects to `/login`: **PASS** (auth guard).
+- `GET /this-page-does-not-exist` → 404 `"Page not found"` view: **PASS** *(minor note: `<button>` nested inside `<a href="/">` — non-blocking)*.
+- `GET /register` + browser reload: **PASS**.
+- Browser console JS errors: **0**. Expected unauthenticated `GET /api/v1/auth/me -> 401` observed during initial session probe.
+
+### 8.3 Items Intentionally Not Forced Live
+- **Forced live Gemini quota exhaustion (`429`)**: **NOT TESTED** live to conserve free-tier quota (verified in automated unit test suite via mocked `AIQuotaExceededError`).
+- **Mobile drawer interaction (`390x844`)**: **NOT TESTED** in automated browser check (CSS responsive breakpoints & `Escape` handler implemented; manual phone check recommended before submission).

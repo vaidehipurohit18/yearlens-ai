@@ -2,6 +2,13 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.5.1] - 2026-12-19 (Phase 11 Part E Live Single-Service Production Verification)
+### Verified
+- Live single-service production deployment verified at `https://yearlens-ai-api.onrender.com` (commit `d0eac57388a3efe3bafded70c0dc7ecf02ab9b45`).
+- Automated live HTTP/SPA/AI/Security suite: **21/21 PASS, 0 FAIL, 0 BLOCKED** (including full auth/CSRF, demo seed/idempotency/reset, file validation, private Storage, deterministic analytics, live Gemini insights/Q&A/Reality Check/Year Ahead, PDF signed download, logout, and 5/5 cross-user `404` isolation).
+- Read-only browser UI/routing check: **6/6 PASS** (zero JS console errors, auth guard, 404 view, `#methodology` anchor, refresh).
+- Cleaned up all disposable test records, 4 disposable demo Storage objects, and 2 temporary user rows.
+
 ## [0.5.0] - 2026-12-19 (Phase 11 Visual Quality Audit, UI Refinements & Single-Service Render Config)
 ### Changed / Fixed
 - **UI & Accessibility Refinements**:
