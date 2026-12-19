@@ -82,7 +82,26 @@ export function InsightDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="p-6 bg-ivory-dark">
-            <h2 className="text-lg font-medium text-charcoal mb-3">Deterministic Confidence Rationale</h2>
+            <div className="flex items-baseline justify-between gap-2 mb-3">
+              <h2 className="text-lg font-medium text-charcoal">Deterministic Confidence Rationale</h2>
+              <span className="font-mono text-sm text-navy font-semibold tabular-nums">
+                {Math.round(insight.confidence_score * 100)}%
+              </span>
+            </div>
+            <div className="w-full h-1.5 bg-stone-border rounded-sm overflow-hidden mb-4" aria-hidden="true">
+              <div
+                className={`h-full transition-all ${
+                  insight.confidence_level === 'high'
+                    ? 'bg-sage'
+                    : insight.confidence_level === 'medium'
+                      ? 'bg-navy'
+                      : insight.confidence_level === 'low'
+                        ? 'bg-ochre'
+                        : 'bg-stone-muted'
+                }`}
+                style={{ width: `${Math.max(2, Math.round(insight.confidence_score * 100))}%` }}
+              />
+            </div>
             <dl className="grid grid-cols-2 gap-3 text-xs">
               {Object.entries(insight.confidence_rationale || {}).map(([k, v]) => (
                 <div key={k} className="border-b border-stone-border/60 pb-2">

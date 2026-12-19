@@ -107,3 +107,22 @@ Executed using disposable accounts and synthetic data only; **all temporary reco
   - `GET /..%2F..%2F.env` (traversal blocked) -> returns SPA HTML, no `.env` leaked: **PASS**
 - Frontend secret & storage scan (`GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `sb_secret_`, `AIza*`, `localStorage`, `sessionStorage`): **PASS** (0 secrets; only comment/UI text explaining CSRF stays in memory).
 - Live Render frontend deployment & browser E2E testing: **NOT TESTED** (deferred to Phase 11/12 after owner review).
+
+## 7. Phase 11 — Refinement Build, Regression & Single-Service SPA Checks (2026-12-19)
+- `npm --prefix frontend run build` (`tsc -b && vite build`): **PASS** (`0` errors, `0` warnings, `9.51s`).
+  - `dist/index.html`: `1.23 kB` (`gzip: 0.62 kB`)
+  - `dist/assets/index-*.css`: `29.85 kB` (`gzip: 6.04 kB`)
+  - `dist/assets/vendor-*.js`: `52.91 kB` (`gzip: 18.63 kB`)
+  - `dist/assets/index-*.js`: `345.01 kB` (`gzip: 96.91 kB`)
+  - `dist/assets/charts-*.js`: `395.85 kB` (`gzip: 108.85 kB`)
+- `backend\.venv\Scripts\pytest.exe -v`: **PASS** (`17 passed, 1 upstream warning, 0 failed` in `15.44s`).
+- `render.yaml` & Single-Service FastAPI SPA Checks:
+  - `render.yaml` valid YAML (`rootDir: None`, `plan: free`): **PASS**
+  - `resolved_frontend_dist_dir()` auto-detection (`frontend/dist`) and relative (`../frontend/dist`): **PASS**
+  - `GET /` -> `200`, `Cache-Control: no-cache`: **PASS**
+  - `GET /reality-check?insight=abc` -> `200` (`text/html`): **PASS**
+  - `GET /api` (exact) -> `404` (`RESOURCE_NOT_FOUND`): **PASS**
+  - `GET /api/v1/auth/me` -> `401`: **PASS**
+  - `GET /health` -> `200`: **PASS**
+  - `GET /..%2F..%2F.env` -> SPA HTML, no `.env` leaked: **PASS**
+- Live single-service Render frontend verification (Part E): **NOT TESTED** (awaiting owner Render service settings update & redeploy).

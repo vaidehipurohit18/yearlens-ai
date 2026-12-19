@@ -2,6 +2,25 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.5.0] - 2026-12-19 (Phase 11 Visual Quality Audit, UI Refinements & Single-Service Render Config)
+### Changed / Fixed
+- **UI & Accessibility Refinements**:
+  - `AppShell.tsx`: Escape key closes mobile drawer, added `aria-expanded`, added `2027` to year switcher.
+  - `RealityCheckPage.tsx`: Fixed redundant re-fetch loop when changing selected insight dropdown.
+  - `DataStudioPage.tsx`: Display all extraction errors and warnings per uploaded file.
+  - `AskYourYearPage.tsx`: Added starter grounded prompt chips on empty threads.
+  - `DashboardPage.tsx`: Added chart legend explaining `has_data`, `incomplete`, and empty slot = `no_data` (not zero).
+  - `TimelinePage.tsx`: Added compact status summary count strip.
+  - `InsightDetailPage.tsx`: Added deterministic confidence hairline bar.
+  - `ReportsPage.tsx`: Added popup-blocker fallback signed download link (in-memory only).
+  - `YearAheadPage.tsx`: Added direct link to export PDF report with the plan.
+  - `LandingPage.tsx`: Replaced duplicate logged-out button with `"How it works"` `#methodology` anchor.
+  - `SettingsPage.tsx`: Added `"Open Dashboard →"` shortcut after demo seed/reset.
+- **Single-Service Render Architecture**:
+  - `backend/app/core/config.py`: Added `resolved_frontend_dist_dir()` with safe repo-root `frontend/dist` auto-detection.
+  - `backend/app/main.py`: Added exact `/api` 404 precedence guard and `Cache-Control: no-cache` on `index.html`; removed unused `Path` import.
+  - `render.yaml`: Switched to repo-root build (`npm --prefix frontend ci && npm --prefix frontend run build && pip install --upgrade pip && pip install -r backend/requirements.txt`), `cd backend && alembic upgrade head && uvicorn ...`, and `FRONTEND_DIST_DIR=../frontend/dist`.
+
 ## [0.4.0] - 2026-12-19 (Phase 10 Complete React + TypeScript + Vite + Tailwind Frontend)
 ### Added
 - Built modular React 19 + TypeScript + Vite 6 + Tailwind CSS v4 frontend under `frontend/` using the **Hybrid Editorial + Analytical** design system (warm ivory `#faf7f2`, charcoal `#1f1d1a`, muted terracotta `#b5533c`, deep navy `#1b365d`, stone `#ece6dc`, `Newsreader` serif + `Inter` sans + `JetBrains Mono`).

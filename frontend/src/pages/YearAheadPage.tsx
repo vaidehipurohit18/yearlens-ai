@@ -208,7 +208,13 @@ export function YearAheadPage() {
                 <span className="text-[11px] font-mono text-ink-muted">
                   model: {selected.ai_model || selected.generated_by} · {selected.referenced_insight_ids.length} linked insight(s)
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    to="/reports"
+                    className="text-xs font-medium text-navy hover:underline mr-2"
+                  >
+                    Export PDF with this plan →
+                  </Link>
                   <Button size="sm" variant="danger" onClick={() => void handleDelete(selected.id)}>
                     <Trash2 className="w-3.5 h-3.5" /> Delete
                   </Button>

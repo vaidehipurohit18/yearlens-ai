@@ -293,10 +293,18 @@ export function DataStudioPage() {
                               </span>
                             )}
                             {uf.extraction_errors.length > 0 && (
-                              <p className="text-xs text-terracotta-dark mt-1">{uf.extraction_errors[0]}</p>
+                              <ul className="text-xs text-terracotta-dark mt-1 space-y-0.5">
+                                {uf.extraction_errors.map((errMsg, idx) => (
+                                  <li key={idx}>{errMsg}</li>
+                                ))}
+                              </ul>
                             )}
                             {uf.extraction_warnings.length > 0 && (
-                              <p className="text-xs text-ochre mt-0.5">{uf.extraction_warnings[0]}</p>
+                              <ul className="text-xs text-ochre mt-0.5 space-y-0.5">
+                                {uf.extraction_warnings.map((warnMsg, idx) => (
+                                  <li key={idx}>{warnMsg}</li>
+                                ))}
+                              </ul>
                             )}
                           </td>
                           <td className="py-3 px-4"><StatusBadge status={uf.processing_status} /></td>

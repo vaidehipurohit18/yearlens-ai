@@ -63,12 +63,21 @@ export function LandingPage() {
               >
                 {user ? 'Go to Dashboard' : 'Start your review'} <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link
-                to={user ? '/settings' : '/login'}
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium bg-ivory border border-stone-border text-charcoal hover:bg-stone-surface rounded-sm transition-colors"
-              >
-                {user ? 'Explore Demo Mode' : 'Sign in to workspace'}
-              </Link>
+              {user ? (
+                <Link
+                  to="/settings"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium bg-ivory border border-stone-border text-charcoal hover:bg-stone-surface rounded-sm transition-colors"
+                >
+                  Explore Demo Mode
+                </Link>
+              ) : (
+                <a
+                  href="#methodology"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium bg-ivory border border-stone-border text-charcoal hover:bg-stone-surface rounded-sm transition-colors"
+                >
+                  How it works
+                </a>
+              )}
             </div>
             <p className="text-xs text-ink-muted mt-5">
               Supports CSV, XLSX, PDF (selectable text), DOCX, TXT, Markdown, and ICS calendar exports up to 10 MB per file.
@@ -106,7 +115,7 @@ export function LandingPage() {
       </section>
 
       {/* Capabilities */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-b border-stone-border">
+      <section id="methodology" className="max-w-6xl mx-auto px-6 py-20 border-b border-stone-border">
         <div className="max-w-2xl mb-12">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy mb-2">
             Methodology

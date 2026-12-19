@@ -46,15 +46,17 @@ export function RealityCheckPage() {
       ]);
       setInsights(insRes.items);
       setFeedbackList(fbRes);
-      if (!selectedInsightId && insRes.items.length > 0) {
-        setSelectedInsightId(preselectedId || insRes.items[0].id);
-      }
+      setSelectedInsightId((prev) => {
+        if (preselectedId && insRes.items.some((i) => i.id === preselectedId)) return preselectedId;
+        if (prev && insRes.items.some((i) => i.id === prev)) return prev;
+        return insRes.items[0]?.id || '';
+      });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load Reality Check records.');
     } finally {
       setLoading(false);
     }
-  }, [activeWorkspace, preselectedId, selectedInsightId]);
+  }, [activeWorkspace, preselectedId]);
 
   useEffect(() => {
     void loadData();

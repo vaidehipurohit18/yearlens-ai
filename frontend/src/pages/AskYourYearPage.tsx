@@ -200,10 +200,29 @@ export function AskYourYearPage() {
           <Card className="lg:col-span-8 flex flex-col min-h-[480px]">
             <div className="flex-1 p-6 space-y-5 overflow-y-auto max-h-[540px]">
               {!activeConv || activeConv.messages.length === 0 ? (
-                <EmptyState
-                  title="Ask a grounded question"
-                  description="Try asking about repeatedly postponed goals, monthly spending, major achievements, or gaps in your uploaded records."
-                />
+                <div className="space-y-5">
+                  <EmptyState
+                    title="Ask a grounded question"
+                    description="Try asking about repeatedly postponed goals, monthly spending, major achievements, or gaps in your uploaded records."
+                  />
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {[
+                      `Which goals did I postpone repeatedly in ${targetYear}?`,
+                      `Summarize my recorded expenses for ${targetYear}.`,
+                      `Which months are missing data in ${targetYear}?`,
+                    ].map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        disabled={sending}
+                        onClick={() => void submitQuestion(starter)}
+                        className="text-xs px-3 py-1.5 bg-ivory-dark border border-stone-border hover:border-navy text-charcoal-soft hover:text-charcoal rounded-sm transition-colors cursor-pointer"
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 activeConv.messages.map((m) => (
                   <div

@@ -10,7 +10,7 @@ Every finding distinguishes:
 
 ## Repository Status
 
-**Current phase:** Backend **live in production** on Render Free tier (`https://yearlens-ai-api.onrender.com`, `13/13 PASS` live API) and **Phase 10 React/TypeScript/Vite/Tailwind frontend built & verified** (`frontend/dist`, awaiting review before Phase 11 single-service deployment).
+**Current phase:** **Single-service deployment configured (Phase 11 Parts A–D complete)** — FastAPI + React/TypeScript/Vite/Tailwind (`frontend/dist`) served together at `https://yearlens-ai-api.onrender.com` (Render Free plan). Awaiting Render service settings update & redeploy for live Part E verification.
 
 ## Structure
 

@@ -208,6 +208,17 @@ export function DashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-stone-border/70 text-[11px] text-ink-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 bg-navy rounded-[1px]" aria-hidden="true" /> Has data
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 bg-ochre rounded-[1px]" aria-hidden="true" /> Incomplete records
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 border border-dashed border-stone-muted rounded-[1px]" aria-hidden="true" /> Empty slot = no data (not zero)
+                </span>
+              </div>
             </Card>
 
             <Card className="lg:col-span-4 p-6 flex flex-col justify-between bg-ivory-dark">

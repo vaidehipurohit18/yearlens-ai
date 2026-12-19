@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -49,12 +49,21 @@ const NAV_GROUPS = [
   },
 ];
 
-const YEARS = [2023, 2024, 2025, 2026];
+const YEARS = [2023, 2024, 2025, 2026, 2027];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, workspaces, activeWorkspace, targetYear, setActiveWorkspaceId, setTargetYear, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   const handleLogout = async () => {
     await logout();
@@ -203,6 +212,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setMobileOpen(true)}
             className="p-1.5 -ml-1.5 text-charcoal hover:bg-stone-surface rounded-sm"
             aria-label="Open navigation"
+            aria-expanded={mobileOpen}
           >
             <Menu className="w-5 h-5" />
           </button>

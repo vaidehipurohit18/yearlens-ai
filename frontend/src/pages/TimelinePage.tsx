@@ -49,6 +49,21 @@ export function TimelinePage() {
 
       {error && <Alert variant="error" className="mb-5">{error}</Alert>}
 
+      {months.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 mb-5 text-xs">
+          {(['has_data', 'incomplete', 'confirmed_inactivity', 'no_data'] as const).map((st) => {
+            const count = months.filter((m) => m.data_status === st).length;
+            if (count === 0 && st === 'confirmed_inactivity') return null;
+            return (
+              <div key={st} className="inline-flex items-center gap-1.5">
+                <StatusBadge status={st} />
+                <span className="font-mono text-charcoal-soft tabular-nums">{count}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {months.map((m) => {
           const isMissing = m.data_status === 'no_data';

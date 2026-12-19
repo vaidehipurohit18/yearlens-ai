@@ -27,6 +27,7 @@ export function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [fallbackDownload, setFallbackDownload] = useState<{ title: string; url: string; expiresIn: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -82,13 +83,20 @@ export function ReportsPage() {
     }
   };
 
-  const handleDownload = async (reportId: string) => {
+  const handleDownload = async (reportId: string, reportTitle: string) => {
     setDownloadingId(reportId);
     setError(null);
+    setFallbackDownload(null);
     try {
       const res = await apiRequest<SignedDownloadResponse>(`/api/v1/reports/${reportId}/download`);
-      window.open(res.download_url, '_blank', 'noopener,noreferrer');
-      setNotice(`Opened short-lived download link (valid for ${res.expires_in_seconds}s).`);
+      const win = window.open(res.download_url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        // Popup blocker prevented auto-open; expose temporary in-memory link
+        setFallbackDownload({ title: reportTitle, url: res.download_url, expiresIn: res.expires_in_seconds });
+        setNotice(`Your browser blocked the popup. Use the temporary download link below (valid for ${res.expires_in_seconds}s).`);
+      } else {
+        setNotice(`Opened short-lived download link (valid for ${res.expires_in_seconds}s).`);
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to generate download link.');
     } finally {
@@ -118,6 +126,20 @@ export function ReportsPage() {
 
       {error && <Alert variant="error" className="mb-5">{error}</Alert>}
       {notice && <Alert variant="success" className="mb-5">{notice}</Alert>}
+      {fallbackDownload && (
+        <div className="mb-5 p-4 border border-navy/25 bg-navy-tint rounded-sm flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span className="text-navy">Ready to download <strong>{fallbackDownload.title}</strong> (expires in {fallbackDownload.expiresIn}s).</span>
+          <a
+            href={fallbackDownload.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setFallbackDownload(null)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-navy text-ivory text-xs font-medium rounded-sm hover:bg-navy-soft"
+          >
+            <Download className="w-3.5 h-3.5" /> Open PDF
+          </a>
+        </div>
+      )}
 
       <Card className="p-6 mb-8 bg-ivory-dark">
         <h2 className="text-xl font-medium text-charcoal mb-4">Generate Annual PDF Report</h2>
@@ -187,7 +209,7 @@ export function ReportsPage() {
                   size="sm"
                   variant="navy"
                   loading={downloadingId === rep.id}
-                  onClick={() => void handleDownload(rep.id)}
+                  onClick={() => void handleDownload(rep.id, rep.title)}
                 >
                   <Download className="w-3.5 h-3.5" /> Download PDF
                 </Button>

@@ -1,13 +1,12 @@
-# Render Blueprint for YearLens AI Backend (Free Web Service)
+# Render Blueprint for YearLens AI Single-Service (Frontend + Backend, Free Web Service)
 # Owner must fill secret env vars in the Render Dashboard; do NOT commit secrets here.
 services:
   - type: web
     name: yearlens-ai-api
     runtime: python
     plan: free
-    rootDir: backend
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build && pip install --upgrade pip && pip install -r backend/requirements.txt
+    startCommand: cd backend && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /health
     envVars:
       - key: APP_ENV
@@ -16,6 +15,8 @@ services:
         value: YearLens AI
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: FRONTEND_DIST_DIR
+        value: ../frontend/dist
       - key: APP_SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

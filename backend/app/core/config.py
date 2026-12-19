@@ -114,6 +114,27 @@ class Settings(BaseSettings):
     def is_gemini_configured(self) -> bool:
         return bool(self.gemini_api_key.get_secret_value().strip() and self.gemini_model.strip())
 
+    def resolved_frontend_dist_dir(self) -> Path | None:
+        """Resolve explicit FRONTEND_DIST_DIR or auto-detect repo-root frontend/dist for single-service deploys."""
+        explicit = self.frontend_dist_dir.strip()
+        if explicit:
+            p = Path(explicit)
+            if not p.is_absolute():
+                # Check relative to backend/ first, then repo root
+                cand_backend = (BACKEND_ROOT / p).resolve()
+                cand_root = (PROJECT_ROOT / p).resolve()
+                if cand_backend.is_dir() and (cand_backend / "index.html").is_file():
+                    return cand_backend
+                if cand_root.is_dir() and (cand_root / "index.html").is_file():
+                    return cand_root
+            elif p.is_dir() and (p / "index.html").is_file():
+                return p.resolve()
+            return None
+        default_dist = (PROJECT_ROOT / "frontend" / "dist").resolve()
+        if default_dist.is_dir() and (default_dist / "index.html").is_file():
+            return default_dist
+        return None
+
     def resolved_database_url(self) -> str:
         raw = self.database_url.get_secret_value().strip()
         if not raw:

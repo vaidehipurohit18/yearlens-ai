@@ -6,7 +6,6 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -200,28 +199,29 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     api_v1.include_router(demo.router)
     app.include_router(api_v1)
 
-    # Optional same-origin SPA serving for the future React production build
-    dist_setting = settings.frontend_dist_dir.strip()
-    if dist_setting:
-        dist_path = Path(dist_setting)
-        if dist_path.is_dir() and (dist_path / "index.html").is_file():
-            assets_dir = dist_path / "assets"
-            if assets_dir.is_dir():
-                app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+    # Same-origin SPA serving for the React production build (explicit FRONTEND_DIST_DIR or repo frontend/dist)
+    dist_path = settings.resolved_frontend_dist_dir()
+    if dist_path is not None:
+        resolved_root = dist_path.resolve()
+        assets_dir = resolved_root / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
 
-            @app.get("/{full_path:path}", include_in_schema=False)
-            def serve_spa(full_path: str):
-                if full_path.startswith(("api/", "docs", "redoc", "openapi.json", "health")):
-                    return _error_response(
-                        code="RESOURCE_NOT_FOUND",
-                        message="The requested resource could not be found.",
-                        status_code=404,
-                    )
-                resolved_root = dist_path.resolve()
-                candidate = (resolved_root / full_path).resolve()
-                if candidate.is_relative_to(resolved_root) and candidate.is_file():
-                    return FileResponse(str(candidate))
-                return FileResponse(str(resolved_root / "index.html"))
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str):
+            if full_path == "api" or full_path.startswith(("api/", "docs", "redoc", "openapi.json", "health")):
+                return _error_response(
+                    code="RESOURCE_NOT_FOUND",
+                    message="The requested resource could not be found.",
+                    status_code=404,
+                )
+            candidate = (resolved_root / full_path).resolve()
+            if full_path and candidate.is_relative_to(resolved_root) and candidate.is_file():
+                return FileResponse(str(candidate))
+            return FileResponse(
+                str(resolved_root / "index.html"),
+                headers={"Cache-Control": "no-cache"},
+            )
 
     return app
 

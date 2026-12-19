@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Database, RefreshCw, Shield, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, apiRequest } from '../api/client';
@@ -269,9 +270,14 @@ export function SettingsPage() {
               <Database className="w-3.5 h-3.5" /> Seed / Open Demo Workspace
             </Button>
             {demoStatus?.exists && (
-              <Button variant="secondary" size="sm" loading={demoBusy === 'reset'} onClick={() => void handleDemo('reset')}>
-                <RefreshCw className="w-3.5 h-3.5" /> Reset Demo Data
-              </Button>
+              <>
+                <Button variant="secondary" size="sm" loading={demoBusy === 'reset'} onClick={() => void handleDemo('reset')}>
+                  <RefreshCw className="w-3.5 h-3.5" /> Reset Demo Data
+                </Button>
+                <Link to="/dashboard" className="inline-flex items-center text-xs font-medium text-navy hover:underline px-2">
+                  Open Dashboard →
+                </Link>
+              </>
             )}
           </div>
         </Card>
