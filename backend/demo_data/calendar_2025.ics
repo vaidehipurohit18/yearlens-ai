@@ -1,0 +1,58 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//YearLens AI//Synthetic Demo Calendar 2025//EN
+BEGIN:VEVENT
+UID:demo-2025-evt-01@yearlens.app
+DTSTART:20250115T090000Z
+DTEND:20250115T100000Z
+SUMMARY:Q1 Goal Kickoff Session
+DESCRIPTION:Reviewed synthetic 2025 engineering and personal learning objectives.
+CATEGORIES:planning
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-2025-evt-02@yearlens.app
+DTSTART:20250220T140000Z
+DTEND:20250220T153000Z
+SUMMARY:Portfolio Architecture Review
+DESCRIPTION:Reviewed modular monolith layout and data schema draft.
+CATEGORIES:engineering
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-2025-evt-03@yearlens.app
+DTSTART:20250410T110000Z
+DTEND:20250410T120000Z
+SUMMARY:Spring 5K Community Run
+DESCRIPTION:Participated in local 5K run.
+CATEGORIES:fitness
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-2025-evt-04@yearlens.app
+DTSTART:20250605T160000Z
+DTEND:20250605T170000Z
+SUMMARY:Mid-Year Peer Demo
+DESCRIPTION:Demonstrated early prototype and gathered feedback on evidence links.
+CATEGORIES:engineering
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-2025-evt-05@yearlens.app
+DTSTART:20250912T100000Z
+DTEND:20250912T110000Z
+SUMMARY:Study Group Check-in
+DESCRIPTION:Discussed structured note-taking workflow.
+CATEGORIES:learning
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-2025-evt-06@yearlens.app
+DTSTART:20251205T150000Z
+DTEND:20251205T160000Z
+SUMMARY:Year-End Retrospective Call
+DESCRIPTION:Reviewed completed achievements and carried-over items.
+CATEGORIES:planning
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

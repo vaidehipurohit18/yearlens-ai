@@ -1,0 +1,38 @@
+# YearLens AI — Database Schema
+
+## 1. Conventions
+- Engine: PostgreSQL (Supabase PostgreSQL in production); SQLite supported cleanly for isolated automated unit/integration tests via portable SQLAlchemy 2.x types (`GUID` UUID type, `JSON`).
+- Primary keys: UUID v4 (`id`).
+- Timestamps: Timezone-aware UTC (`created_at`, `updated_at`).
+- Ownership: All domain entities carry `workspace_id` (and `created_by_user_id` where relevant). Every API query filters by verified workspace membership.
+- File storage: `storage_key` stores the private Supabase object path (`workspaces/{workspace_id}/uploads/{file_id}/{safe_name}`), never a public URL.
+
+## 2. Entity Summary (16 Core Entities)
+
+| Table | Purpose | Key Columns & Relationships |
+|---|---|---|
+| `users` | Registered accounts | `id`, `email` (unique, indexed), `password_hash` (Argon2id), `full_name`, `is_active`, `is_demo_user`, `created_at`, `updated_at` |
+| `sessions` | Server-side auth sessions | `id`, `token_hash` (unique SHA-256 of opaque token), `csrf_token`, `user_id` (FK users), `expires_at`, `revoked_at`, `ip_prefix`, `user_agent`, `created_at`, `last_seen_at` |
+| `workspaces` | User data container (team-ready) | `id`, `name`, `description`, `owner_user_id` (FK users), `is_demo`, `default_year`, `is_synthetic`, `created_at`, `updated_at` |
+| `workspace_members` | Membership & role per workspace | `id`, `workspace_id` (FK), `user_id` (FK), `role` (`owner`/`admin`/`member`), `created_at`, UNIQUE(`workspace_id`, `user_id`) |
+| `data_sources` | Logical source definitions | `id`, `workspace_id` (FK), `created_by_user_id` (FK), `name`, `source_type` (`journal`, `calendar`, `expenses`, `projects`, `goals`, `activities`, `reflections`, `mixed`), `description`, `is_synthetic`, `created_at`, `updated_at` |
+| `uploaded_files` | Uploaded document metadata | `id`, `workspace_id` (FK), `source_id` (FK), `uploaded_by_user_id` (FK), `original_filename`, `safe_filename`, `content_type`, `extension`, `size_bytes`, `sha256_hash`, `storage_bucket`, `storage_key` (private ref), `processing_status` (`pending`/`processing`/`completed`/`partial`/`failed`), `record_count`, `skipped_count`, `extraction_errors` (JSON), `extraction_warnings` (JSON), `is_synthetic`, `created_at`, `updated_at`, INDEX(`workspace_id`, `sha256_hash`) |
+| `extracted_records` | Normalised records with full attribution | `id`, `workspace_id` (FK), `source_id` (FK), `uploaded_file_id` (FK, nullable), `record_type` (`journal_entry`/`calendar_event`/`project_milestone`/`activity`/`expense`/`goal`/`habit`/`achievement`/`reflection`), `record_date` (Date, nullable), `end_date` (Date, nullable), `record_year` (Int, nullable, indexed), `record_month` (Int, nullable), `title`, `content`, `numeric_value` (Numeric/Float, nullable), `unit`, `currency`, `status`, `category`, `is_private`, `attributes` (JSON), `source_ref` (line/row/page/uid), `record_hash` (dedup helper), `extraction_status` (`valid`/`partial`/`missing_date`), `is_synthetic`, `created_at` |
+| `analysis_runs` | Execution log & cache of analytics + AI runs | `id`, `workspace_id` (FK), `requested_by_user_id` (FK), `target_year`, `run_type` (`deterministic`/`full_ai`/`reassessment`), `status` (`completed`/`partial`/`ai_unavailable`/`failed`), `data_fingerprint` (SHA-256), `summary_payload` (JSON), `analytics_payload` (JSON), `ai_model`, `ai_status`, `ai_error`, `prompt_tokens`, `completion_tokens`, `total_tokens`, `estimated_cost_usd`, `cached_from_run_id` (FK self, nullable), `created_at`, `completed_at` |
+| `monthly_metrics` | Deterministic monthly facts | `id`, `workspace_id` (FK), `analysis_run_id` (FK), `year`, `month`, `data_status` (`has_data`/`no_data`/`incomplete`/`confirmed_inactivity`), `total_records`, `journal_count`, `calendar_event_count`, `activity_count`, `achievement_count`, `project_milestone_count`, `completed_milestone_count`, `goal_count`, `completed_goal_count`, `postponed_goal_count`, `habit_count`, `reflection_count`, `expense_count`, `expense_total` (nullable — NULL means no expense data, NOT zero), `source_types_present` (JSON), `metrics_json` (JSON), `created_at`, UNIQUE(`analysis_run_id`, `year`, `month`) |
+| `insights` | Structured findings with epistemic classification | `id`, `workspace_id` (FK), `analysis_run_id` (FK, nullable), `title`, `description`, `classification` (`FACT`/`INTERPRETATION`/`HYPOTHESIS`/`INSUFFICIENT_EVIDENCE`), `category`, `period_label`, `period_start` (Date, nullable), `period_end` (Date, nullable), `supporting_metric_ids` (JSON list of UUID strs), `source_ids` (JSON list of UUID strs), `confidence_level` (`high`/`medium`/`low`/`insufficient`), `confidence_score` (Float 0..1), `confidence_rationale` (JSON), `limitations` (JSON), `is_private`, `generated_by` (`analytics_engine`/`gemini`/`reality_check`), `is_synthetic`, `supersedes_insight_id` (FK self, nullable), `created_at` |
+| `evidence` | Verified link from insight to record | `id`, `workspace_id` (FK), `insight_id` (FK), `extracted_record_id` (FK), `source_id` (FK), `excerpt`, `relevance_note`, `evidence_role` (`supports`/`contradicts`/`context`), `created_at` |
+| `conversations` | Ask Your Year threads | `id`, `workspace_id` (FK), `user_id` (FK), `target_year`, `title`, `created_at`, `updated_at` |
+| `messages` | Conversation turns | `id`, `conversation_id` (FK), `workspace_id` (FK), `role` (`user`/`assistant`), `content`, `classification`, `cited_evidence_ids` (JSON), `cited_source_ids` (JSON), `limitations` (JSON), `ai_model`, `ai_status`, `prompt_tokens`, `completion_tokens`, `created_at` |
+| `insight_feedback` | Reality Check challenges & reassessments | `id`, `workspace_id` (FK), `insight_id` (FK), `user_id` (FK), `challenge_type` (`inaccurate`/`missing_context`/`misinterpreted`/`disagree`), `user_context` (clearly unverified context), `original_interpretation`, `original_classification`, `revised_insight_id` (FK insights, nullable), `revised_interpretation`, `revised_classification`, `evidence_changes` (JSON), `status` (`submitted`/`reassessed`/`ai_unavailable`/`failed`), `ai_model`, `ai_error`, `created_at`, `updated_at` |
+| `action_plans` | Year Ahead plans | `id`, `workspace_id` (FK), `created_by_user_id` (FK), `analysis_run_id` (FK, nullable), `source_year`, `target_year`, `title`, `summary`, `priorities` (JSON), `monthly_milestones` (JSON), `suggested_habits` (JSON), `goals_to_continue` (JSON), `goals_to_reconsider` (JSON), `risks` (JSON), `progress_indicators` (JSON), `referenced_insight_ids` (JSON), `generated_by` (`gemini`/`user`), `ai_model`, `limitations` (JSON), `created_at`, `updated_at` |
+| `reports` | Generated PDF report metadata | `id`, `workspace_id` (FK), `created_by_user_id` (FK), `analysis_run_id` (FK, nullable), `action_plan_id` (FK, nullable), `target_year`, `title`, `exclude_private` (Bool), `storage_bucket`, `storage_key` (private ref), `size_bytes`, `sha256_hash`, `status` (`generated`/`failed`), `error_message`, `created_at` |
+
+## 3. Indexes & Integrity
+- Composite index on `extracted_records(workspace_id, record_year, record_month)`.
+- Composite index on `extracted_records(workspace_id, record_type)`.
+- Index on `extracted_records(source_id)` and `extracted_records(uploaded_file_id)`.
+- Index on `uploaded_files(workspace_id, sha256_hash)` for fast duplicate detection.
+- Unique constraint on `sessions(token_hash)`.
+- Unique constraint on `workspace_members(workspace_id, user_id)`.
+- Cascade deletes configured carefully so deleting an uploaded file cleans up its `extracted_records` and invalidates stale references safely, while deleting a user/workspace removes owned data cleanly.

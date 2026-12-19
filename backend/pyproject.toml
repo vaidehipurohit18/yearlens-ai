@@ -1,0 +1,20 @@
+[project]
+name = "yearlens-ai-backend"
+version = "0.1.0"
+description = "YearLens AI — Generative AI-powered Year-in-Review Analyst backend API"
+requires-python = ">=3.12,<3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    "ignore::DeprecationWarning:passlib.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["B008"]

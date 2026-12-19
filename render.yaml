@@ -1,0 +1,39 @@
+# Render Blueprint for YearLens AI Backend (Free Web Service)
+# Owner must fill secret env vars in the Render Dashboard; do NOT commit secrets here.
+services:
+  - type: web
+    name: yearlens-ai-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: YearLens AI
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: yearlens-private
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: SESSION_COOKIE_NAME
+        value: yearlens_session
+      - key: SESSION_EXPIRE_MINUTES
+        value: "10080"
+      - key: ALLOWED_ORIGINS
+        sync: false
