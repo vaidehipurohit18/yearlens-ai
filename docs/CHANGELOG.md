@@ -2,6 +2,18 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.1.2] - 2026-12-19 (Live Integration Verification — Storage & Gemini PASS, DB Auth Blocked)
+### Verified
+- **Supabase Private Storage (`yearlens-private`)**: Live authentication (`sb_secret_*`), private flag (`public=False`, 10 MB limit), upload, list check, public access denial, short-lived signed URL generation & byte-exact download, deletion, and post-delete verification all **PASSED**.
+- **Google Gemini API (`google-genai==1.14.0`)**:
+  - Live call with `.env` model `gemini-2.5-flash-lite` returned `404 NOT_FOUND` (deprecated for new users) — confirmed clean `AIUnavailableError` handling.
+  - Live structured-output request via `GoogleGenAIClient` using `gemini-3.5-flash-lite` and `InsightInterpretationAIOutput` **PASSED** (exact cited UUID matched, `205` tokens).
+- **Regression Suite**: `backend\.venv\Scripts\pytest.exe -v` — **17 passed, 1 upstream warning, 0 failed** in `11.78s`.
+
+### Blocked / Action Required
+- **Supabase PostgreSQL (`aws-1-eu-west-2.pooler.supabase.com:5432`)**: Session Pooler reached server with `sslmode=require`, but failed with `FATAL: password authentication failed for user "postgres"`. Alembic migration, schema/index inspection, and PostgreSQL CRUD remain blocked until owner updates/resets the database password in local `.env`.
+- Owner should also update `GEMINI_MODEL=gemini-3.5-flash-lite` in local `.env` (`.env` was not modified automatically).
+
 ## [0.1.1] - 2026-12-19 (GitHub Backup & Supabase Connectivity Audit)
 ### Added / Completed
 - Audited local repository, `.gitignore`, `.env.example`, and scanned all source/doc files for secrets (0 found).

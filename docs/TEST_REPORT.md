@@ -11,7 +11,7 @@ Database: Isolated temporary SQLite per test (`PRAGMA foreign_keys=ON`)
 Storage: `InMemoryStorageBackend`  
 AI Provider: `FakeGeminiClient` (test double — **does NOT verify live Gemini API**)
 
-**Result: 17 passed, 1 upstream warning, 0 failed in 11.91s**
+**Result: 17 passed, 1 upstream warning, 0 failed in 11.78s**
 
 | Test File | Test Name | Status |
 |---|---|---|
@@ -42,14 +42,24 @@ Known warning (upstream, non-blocking):
 - `alembic downgrade base` -> PASSED (SQLite)
 - `alembic upgrade head` -> PASSED (SQLite)
 
-## 3. Repository Security & Network Connectivity Audit (2026-12-19)
-- Secret pattern scan across tracked/workspace files (excluding `.venv`): **0 secrets found**.
-- `.gitignore` verified blocking `.env`, `backend/.env`, `backend/.venv`, `backend/yearlens_dev.db`.
-- GitHub private remote push (`origin/main`): **PASSED** (commit `028fbcc24b3393c0d83c5e9a521e5fb1bd750105`).
-- Supabase HTTPS endpoint (`zogorpctqczdqljlnjmb.supabase.co:443`): **REACHABLE (`True`)**.
-- Supabase direct DB host (`db.zogorpctqczdqljlnjmb.supabase.co:5432`): **IPv6-only (`AAAA`), TCP 5432 NOT reachable (`False`)** from this machine; Session Pooler URI recommended.
+## 3. Live Provider Verification Results (2026-12-19)
 
-## 4. Live Provider Verification (NOT YET EXECUTED — Local `.env` Credentials Needed)
-- [ ] Supabase PostgreSQL (`DATABASE_URL`) — live `alembic upgrade head`, schema/index inspection, and temporary CRUD verification
-- [ ] Supabase Private Storage (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=yearlens-private`) — privacy check, upload, signed URL verification, delete
-- [ ] Google Gemini API (`GEMINI_API_KEY`, `GEMINI_MODEL`) — live minimal structured-output request using `google-genai==1.14.0`
+| # | Check | Status | Details (Non-Secret) |
+|---|---|---|---|
+| 1 | Supabase PostgreSQL connection & SSL | **FAIL** | Reached `aws-1-eu-west-2.pooler.supabase.com:5432` as `postgres.zogorpctqczdqljlnjmb` (`sslmode=require`), but rejected with `psycopg.OperationalError: FATAL: password authentication failed for user "postgres"`. URL syntax verified clean. |
+| 2 | Live Alembic migration (`upgrade head`) | **BLOCKED** | Blocked by PostgreSQL password authentication failure. No tables modified. |
+| 3 | Live schema & indexes (16 tables) | **BLOCKED** | Blocked by PostgreSQL password authentication failure. |
+| 4 | Live PostgreSQL CRUD roundtrip | **BLOCKED** | Blocked by PostgreSQL password authentication failure. |
+| 5 | Supabase Storage authentication | **PASS** | Server-side secret key (`sb_secret_*` format, 41 chars) authenticated cleanly against `GET /storage/v1/bucket/yearlens-private` (HTTP `200`). |
+| 6 | Private bucket verification | **PASS** | `bucket_id=yearlens-private`, `public=False`, `file_size_limit=10485760` (10 MB). Unauthenticated `/object/public/...` request was denied (HTTP `>=400`). |
+| 7 | Private Storage upload & list verify | **PASS** | Uploaded temporary object under `_healthcheck/<uuid>.txt` via `SupabaseStorageBackend` and confirmed present via authenticated list API. |
+| 8 | Signed download URL | **PASS** | Created 60s signed URL via `SupabaseStorageBackend.create_signed_url` (URL redacted) and verified downloaded bytes matched uploaded payload identically. |
+| 9 | Private Storage deletion | **PASS** | Deleted temporary object via `SupabaseStorageBackend.delete_object` and confirmed absent via authenticated list API. |
+| 10 | Real Gemini API structured-output | **PASS** (`gemini-3.5-flash-lite`) | Configured `.env` value `gemini-2.5-flash-lite` returned `404 NOT_FOUND` ("no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite"), cleanly mapped to `AIUnavailableError`. Retested with existing `GoogleGenAIClient` + `gemini-3.5-flash-lite` and `InsightInterpretationAIOutput` schema: **PASS** (`classification=FACT`, exact cited UUID matched, `prompt=103`, `completion=102`, `total=205` tokens). |
+
+### Accessible Flash-Lite Models Observed
+`models/gemini-flash-lite-latest`, `models/gemini-2.5-flash-lite` (returns 404 on generation for new users), `models/gemini-3.1-flash-lite-preview`, `models/gemini-3.1-flash-lite`, `models/gemini-3.1-flash-lite-image`, `models/gemini-3.5-flash-lite`, `models/gemini-3.8-flash-lite-tts`.
+
+## 4. Security & Hygiene Notes
+- Zero credentials, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs are stored in tracked files or docs.
+- Local `.env` remains gitignored and untracked.
