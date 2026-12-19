@@ -1,23 +1,25 @@
 # YearLens AI — Progress Tracker
 
-**Current Phase**: Phase 0 (Foundation & Docs) + Phase 1 (Complete Backend) — **COMPLETE (awaiting live credentials & owner manual testing)**  
+**Current Phase**: GitHub Backup Complete / Live Supabase & Gemini Verification Paused Pending Local `.env` Credentials  
 **Last Updated**: 2026-12-19
 
 ## Subphase Status
-- [x] Workspace & Python environment inspection (Python 3.12 selected for `backend/.venv`)
 - [x] Phase 0: Project foundation (`.gitignore`, `.env.example`, `README.md`, `render.yaml`) and all 10 `docs/*.md` files
-- [x] Phase 1.1: `pyproject.toml`, `requirements.txt`, `backend/.venv`, `app/core/*`, `app/database/*` (16 SQLAlchemy 2.x models + repos + session), Alembic initial migration (`4baaccddef31_initial_schema.py`) verified with `upgrade -> downgrade -> upgrade`
-- [x] Phase 1.2: Auth, users, workspaces, Argon2id, opaque SHA-256 server-side sessions, HttpOnly/SameSite cookies, CSRF verification, sliding-window rate limiting, ownership enforcement
-- [x] Phase 1.3: Supabase Storage REST adapter (+ in-memory test backend), 7 format parsers (CSV, XLSX, PDF selectable text, DOCX, TXT, MD, ICS), validation/magic-bytes/10MB/SHA-256 dedup, normalisation pipeline, `/sources` & `/uploads`
-- [x] Phase 1.4: Deterministic analytics engine (missing vs zero, mixed currency separation, postponed goals, anomalies, coverage), evidence resolution, deterministic confidence scoring, `/analytics` & `/insights`
-- [x] Phase 1.5: Official `google-genai` SDK integration (`1.14.0`) with Pydantic structured outputs, prompt-injection fencing, retries/timeouts/budgeting, Ask Your Year, Reality Check, Year Ahead, ReportLab PDF reports + short-lived signed URLs, `/conversations`, `/feedback`, `/plans`, `/reports`
-- [x] Phase 1.6: Synthetic demo dataset (`backend/demo_data/`) + `expected_results.json` + idempotent seeding + safe reset + evaluator bootstrap script (`scripts/bootstrap_evaluator.py`) + `/demo`
-- [x] Phase 1.7: Automated pytest suite (**17/17 passed**), OpenAPI verified (**40 paths / 54 operations**), tracking docs updated
+- [x] Phase 1: Complete FastAPI modular monolith backend (16 SQLAlchemy 2.x models, Alembic initial migration `4baaccddef31_initial_schema.py`, Argon2id/sessions/CSRF, 7-format ingestion & normalisation, deterministic analytics, evidence/confidence engine, official `google-genai` SDK integration, Ask Your Year, Reality Check, Year Ahead, ReportLab PDF reports, synthetic demo dataset + evaluator bootstrap, 17/17 pytest passed on isolated SQLite + mocks)
+- [x] Audit & Secrets Scan: Zero tracked/staged secrets, `.env` and `.venv/` and `*.db` verified ignored by `.gitignore`, `.env.example` contains placeholders only
+- [x] GitHub Backup: Initialized `main`, configured `origin` -> `https://github.com/vaidehipurohit18/yearlens-ai.git`, pushed commit `028fbcc24b3393c0d83c5e9a521e5fb1bd750105`
+- [x] Local `.env` Scaffolded: Created gitignored `.env` with freshly generated `APP_SECRET_KEY` and non-secret Supabase metadata (`zogorpctqczdqljlnjmb`, `yearlens-private`)
+- [ ] **BLOCKED (Owner Action)**: Fill `DATABASE_URL` (Session Pooler recommended — see network finding below), `SUPABASE_SERVICE_ROLE_KEY`, and optionally `GEMINI_API_KEY` inside local `.env`
+- [ ] Phase 4: Live Supabase PostgreSQL connection, `alembic upgrade head`, schema/index verification, and temporary CRUD check
+- [ ] Phase 5: Live Supabase private Storage (`yearlens-private`) privacy check, upload, signed URL verification, delete
+- [ ] Phase 6: Live Google Gemini API structured-output verification
+- [ ] Phase 7: Post-verification regression test run & final documentation push
 
-## Pending Owner Actions (External Credentials & Manual Verification)
-- Initialize Git repo and push to private GitHub repository (`git init`).
-- Provision Supabase PostgreSQL database & private Storage bucket (`yearlens-private`).
-- Provision Google Gemini API key and verify `GEMINI_MODEL` availability for your account.
-- Populate `.env` (local) and Render Dashboard secrets (production); run `alembic upgrade head` against PostgreSQL.
-- Run `python -m scripts.bootstrap_evaluator` against production PostgreSQL to create `evaluator@yearlens.app` with a strong generated password.
-- Execute live provider verification and manual API testing before starting Phase 2 (React/TS/Vite/Tailwind frontend).
+## Key Network Finding (2026-12-19)
+- `https://zogorpctqczdqljlnjmb.supabase.co:443` — **Reachable (TCP 443 = True)**
+- `db.zogorpctqczdqljlnjmb.supabase.co` — Resolved to **IPv6 (`AAAA`) only** (`2a05:d01c:b72:2a02:ddd6:2e8a:7453:d3f9`); **TCP 5432 = False** from this machine's IPv4 network.
+- Recommended fix: use Supabase's **Session Pooler** URI (IPv4-compatible, port `5432`, username `postgres.zogorpctqczdqljlnjmb`) from **Supabase Dashboard → Connect → Session pooler** inside local `.env`.
+
+## Exact Next Steps
+1. Owner edits local `.env` (never paste secrets in chat) to replace `<DATABASE_PASSWORD>` / use Session Pooler URI, `<SUPABASE_SERVICE_ROLE_KEY>`, and `<GEMINI_API_KEY>`.
+2. Resume live verification: Phases 4 (PostgreSQL migrations & CRUD), 5 (private Storage), 6 (Gemini API), and 7 (regression tests + docs + GitHub push).

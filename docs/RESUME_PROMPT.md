@@ -1,14 +1,13 @@
 # YearLens AI — Resume Prompt
 
-Use this prompt to start Phase 2 (Frontend) or continue live-credential verification in a fresh session:
+Use this prompt after filling credentials into local `.env` to finish live Supabase + Gemini verification:
 
 > Resume work on YearLens AI in `c:\Users\Vaidehi\Documents\Vaidehi\YearLens-AI`.
-> First read `docs/PROGRESS.md`, `docs/API_CONTRACT.md`, `docs/DATABASE_SCHEMA.md`, `docs/SECURITY.md`, `docs/TEST_REPORT.md`, and `docs/DECISIONS.md`.
+> First read `docs/PROGRESS.md`, `docs/TEST_REPORT.md`, `docs/DECISIONS.md`, and `docs/SECURITY.md`.
 > Current state:
-> - Phase 0 (Foundation & Documentation) and Phase 1 (Complete FastAPI Backend) are COMPLETE.
-> - All 16 SQLAlchemy 2.x models, Alembic initial migration (`4baaccddef31_initial_schema.py`), 40 OpenAPI paths / 54 operations, 7 file extractors, normalisation, deterministic analytics, evidence/confidence validation, official `google-genai` SDK integration, Ask Your Year, Reality Check, Year Ahead, ReportLab PDF reports, synthetic demo dataset + `expected_results.json`, and `scripts/bootstrap_evaluator.py` are implemented.
-> - Automated test suite: `17 passed` in `backend\.venv\Scripts\pytest.exe -v` (using isolated SQLite + mocked Gemini/Storage).
-> - Live verification against Supabase PostgreSQL, Supabase private Storage, and Gemini API is pending owner credentials in `.env`.
-> Remember:
-> - Always use `backend\.venv\Scripts\python.exe` (Python 3.12).
-> - When starting Phase 2 (React + TypeScript + Vite + Tailwind CSS), consume the frozen `/api/v1/*` contract, send cookies (`credentials: "include"`) and `X-CSRF-Token` header on state-changing requests, never store auth tokens in localStorage, and configure Vite proxy to `http://127.0.0.1:8000` (with production build deployable to `FRONTEND_DIST_DIR`).
+> - Backend (Phase 0 + Phase 1) is complete and pushed to private GitHub repo `https://github.com/vaidehipurohit18/yearlens-ai` on branch `main` (commit `028fbcc24b3393c0d83c5e9a521e5fb1bd750105` + docs update).
+> - Local gitignored `.env` has been created with a freshly generated `APP_SECRET_KEY` and non-secret Supabase details (`zogorpctqczdqljlnjmb`, `yearlens-private`).
+> - Note: `db.zogorpctqczdqljlnjmb.supabase.co` resolved to IPv6-only (`AAAA`) with TCP 5432 unreachable from this machine; use the Supabase **Session Pooler** URI (IPv4, port 5432, username `postgres.zogorpctqczdqljlnjmb`) in `.env`.
+> - Local `.env` credentials are now populated — execute Phases 4 (live Supabase PostgreSQL migration + schema/index check + temporary CRUD + cleanup), 5 (live private `yearlens-private` Storage privacy check + upload + signed URL check + delete), 6 (live `google-genai` structured output check), and 7 (regression pytest + update docs + push to GitHub).
+> - NEVER print, log, commit, or document passwords, API keys, service-role keys, DB URLs with credentials, session tokens, or signed URLs.
+> - Do NOT build frontend, deploy to Render, or start a local web server.

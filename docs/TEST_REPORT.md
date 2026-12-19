@@ -36,20 +36,20 @@ AI Provider: `FakeGeminiClient` (test double — **does NOT verify live Gemini A
 Known warning (upstream, non-blocking):
 - `starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated`
 
-## 2. Database Migration Verification (Executed on SQLite)
-- `alembic revision --autogenerate -m "initial_schema"` -> generated `4baaccddef31_initial_schema.py` (all 16 tables + indexes)
-- `alembic upgrade head` -> PASSED
-- `alembic downgrade base` -> PASSED
-- `alembic upgrade head` -> PASSED
+## 2. Database Migration Verification (SQLite Only — NOT Proof of PostgreSQL Compatibility)
+- `alembic revision --autogenerate -m "initial_schema"` -> `4baaccddef31_initial_schema.py` (16 tables + indexes)
+- `alembic upgrade head` -> PASSED (SQLite)
+- `alembic downgrade base` -> PASSED (SQLite)
+- `alembic upgrade head` -> PASSED (SQLite)
 
-## 3. SDK Verification (Executed)
-- Verified installed `google-genai==1.14.0` exposes `genai.Client`, `types.GenerateContentConfig`, and `types.HttpOptions`.
+## 3. Repository Security & Network Connectivity Audit (2026-12-19)
+- Secret pattern scan across tracked/workspace files (excluding `.venv`): **0 secrets found**.
+- `.gitignore` verified blocking `.env`, `backend/.env`, `backend/.venv`, `backend/yearlens_dev.db`.
+- GitHub private remote push (`origin/main`): **PASSED** (commit `028fbcc24b3393c0d83c5e9a521e5fb1bd750105`).
+- Supabase HTTPS endpoint (`zogorpctqczdqljlnjmb.supabase.co:443`): **REACHABLE (`True`)**.
+- Supabase direct DB host (`db.zogorpctqczdqljlnjmb.supabase.co:5432`): **IPv6-only (`AAAA`), TCP 5432 NOT reachable (`False`)** from this machine; Session Pooler URI recommended.
 
-## 4. Live Provider Verification (NOT YET EXECUTED — Credentials Required)
-The following **have NOT been tested against live cloud providers** because credentials are not present in this environment:
-- [ ] Supabase PostgreSQL (`DATABASE_URL`) — live `alembic upgrade head` & CRUD verification
-- [ ] Supabase Private Storage (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`) — live upload, signed URL download, delete
-- [ ] Google Gemini API (`GEMINI_API_KEY`, `GEMINI_MODEL`) — live structured JSON call for year analysis, Ask Your Year, Reality Check, and Year Ahead
-
-## 5. Owner-Performed Manual Testing (Pending)
-See handoff checklist in final report (and `README.md`) to run against local server + live credentials.
+## 4. Live Provider Verification (NOT YET EXECUTED — Local `.env` Credentials Needed)
+- [ ] Supabase PostgreSQL (`DATABASE_URL`) — live `alembic upgrade head`, schema/index inspection, and temporary CRUD verification
+- [ ] Supabase Private Storage (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=yearlens-private`) — privacy check, upload, signed URL verification, delete
+- [ ] Google Gemini API (`GEMINI_API_KEY`, `GEMINI_MODEL`) — live minimal structured-output request using `google-genai==1.14.0`

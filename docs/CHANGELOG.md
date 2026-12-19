@@ -2,6 +2,14 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.1.1] - 2026-12-19 (GitHub Backup & Supabase Connectivity Audit)
+### Added / Completed
+- Audited local repository, `.gitignore`, `.env.example`, and scanned all source/doc files for secrets (0 found).
+- Initialized Git repository on `main`, linked remote `origin` (`https://github.com/vaidehipurohit18/yearlens-ai.git`), committed and pushed 85 files (commit `028fbcc24b3393c0d83c5e9a521e5fb1bd750105`).
+- Created local gitignored `.env` template with freshly generated `APP_SECRET_KEY` and non-secret Supabase metadata (no real secrets stored in repo).
+- Diagnosed Supabase connectivity: HTTPS API endpoint reachable; direct PostgreSQL host `db.zogorpctqczdqljlnjmb.supabase.co` resolves to IPv6-only (`AAAA`) with TCP 5432 unreachable from this machine (Session Pooler recommended).
+- Updated `PROGRESS.md`, `TEST_REPORT.md`, `RESUME_PROMPT.md`, and `CHANGELOG.md` pending owner credentials in local `.env`.
+
 ## [0.1.0] - 2026-12-19 (Phase 0 + Phase 1 Complete Backend)
 ### Added
 - **Foundation & Docs**: `.gitignore`, `.env.example`, `README.md`, `render.yaml`, and 10 documentation files under `docs/`.
