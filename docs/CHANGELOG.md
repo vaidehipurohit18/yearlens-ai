@@ -2,6 +2,12 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.2.1] - 2026-12-19 (Phase 9 Render Pre-Deployment Audit)
+### Verified
+- Validated `render.yaml` YAML syntax and Free-tier Blueprint settings (`yearlens-ai-api`, `plan: free`, `rootDir: backend`, `PYTHON_VERSION=3.12.7`, no `preDeployCommand`, `startCommand` runs `alembic upgrade head && uvicorn ... --proxy-headers --forwarded-allow-ips='*'`).
+- Verified production `Settings.validate_production_secrets()` passes with strong secret + required env vars, rejects weak secrets, enables `cookie_secure=True`, and loads `app.main:app` cleanly without local `.env`.
+- Prepared exact Render dashboard setup instructions; awaiting owner-created public Render URL before live deployment verification.
+
 ## [0.2.0] - 2026-12-19 (Phase 4 Live PostgreSQL PASS + Phase 8 Backend Acceptance Audit)
 ### Verified
 - **Supabase PostgreSQL 17.12 (`aws-1-eu-west-2.pooler.supabase.com:5432`)**: Connected via Session Pooler with client-side TLS (`pgconn.ssl_in_use=True`), confirmed empty `public` schema, executed `alembic upgrade head` -> `4baaccddef31 (head)`, verified 16/16 ORM tables and 17/17 key indexes, verified SQLAlchemy `CREATE`/`READ`/`UPDATE`/`DELETE` roundtrip and cleaned up temporary test records.

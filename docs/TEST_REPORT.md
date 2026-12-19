@@ -65,3 +65,9 @@ Known warning (upstream, non-blocking):
 ## 4. Security & Hygiene Notes
 - Zero credentials, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs appear in tracked files or docs.
 - Local `.env` remains gitignored and untracked.
+
+## 5. Phase 9 — Render Pre-Deployment Audit (2026-12-19)
+- `render.yaml` YAML validity & Free-tier config: **PASS** (`yearlens-ai-api`, `plan: free`, `rootDir: backend`, `PYTHON_VERSION=3.12.7`, no `preDeployCommand`, `startCommand` runs `alembic upgrade head && uvicorn ... --proxy-headers --forwarded-allow-ips='*'`, `healthCheckPath: /health`).
+- Production `Settings.validate_production_secrets()` (with dummy non-secret inputs): **PASS** (empty issues list when valid, catches weak `APP_SECRET_KEY`, enables `cookie_secure=True`).
+- ASGI app import (`app.main:app`): **PASS** (`YearLens AI API v0.1.0`).
+- Live Render URL verification (`/health`, `/docs`, `/openapi.json`, auth/CSRF, DB, Storage, Gemini): **NOT TESTED** (awaiting owner manual Render service creation and public URL).

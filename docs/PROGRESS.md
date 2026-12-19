@@ -1,6 +1,6 @@
 # YearLens AI — Progress Tracker
 
-**Current Phase**: Phase 4 (Live PostgreSQL) & Phase 8 (Backend Acceptance Audit) **COMPLETE** — Ready for Owner Approval for **Phase 9 (Render Backend Deployment)**  
+**Current Phase**: Phase 9 — Render Pre-Deployment Audit **COMPLETE** / Awaiting Owner Manual Render Service Creation & URL  
 **Last Updated**: 2026-12-19
 
 ## Subphase Status
@@ -25,7 +25,9 @@
   - Fixed `render.yaml` for Render **Free Plan** by moving `alembic upgrade head` from unsupported `preDeployCommand` into `startCommand`.
   - Updated default `GEMINI_MODEL` to `gemini-3.5-flash-lite` in `config.py`, `render.yaml`, and `.env.example`.
   - Re-ran full pytest suite: **17 passed, 1 upstream warning, 0 failed** in `12.70s`.
-- [ ] **Phase 9 — Render Backend Deployment** *(awaiting owner approval)*
+- [~] **Phase 9 — Render Backend Deployment**:
+  - Pre-deployment audit **PASSED**: `render.yaml` valid YAML, `plan: free`, `runtime: python`, `rootDir: backend`, `PYTHON_VERSION=3.12.7`, `alembic upgrade head && uvicorn ... --proxy-headers --forwarded-allow-ips='*'` (no paid `preDeployCommand`), `healthCheckPath: /health`, `generateValue: true` on `APP_SECRET_KEY`, `cookie_secure=True` in production, `GEMINI_MODEL=gemini-3.5-flash-lite`.
+  - **Awaiting Owner Action**: Create the Render Free Web Service from `vaidehipurohit18/yearlens-ai` (`main`) and share the public `https://*.onrender.com` URL for live endpoint verification.
 - [ ] **Phase 10 — Frontend Development (React + TS + Vite + Tailwind)**
 - [ ] **Phase 11 — Frontend/Backend Integration**
 - [ ] **Phase 12 — End-to-End Testing & Security Audit (Render URL)**

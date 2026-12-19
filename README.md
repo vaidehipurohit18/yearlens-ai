@@ -10,8 +10,8 @@ Every finding distinguishes:
 
 ## Repository Status
 
-**Current phase:** Phase 0 (Foundation & Documentation) + Phase 1 (Complete Backend).  
-Frontend implementation (React, TypeScript, Vite, Tailwind CSS) is intentionally deferred to the next phase.
+**Current phase:** Backend complete, hardened, and live-verified against Supabase PostgreSQL 17.12, Supabase private Storage (`yearlens-private`), and Gemini (`gemini-3.5-flash-lite`). Render Free-tier deployment (`render.yaml`) audited and awaiting live service URL.  
+Frontend implementation (React, TypeScript, Vite, Tailwind CSS) is intentionally deferred to Phase 10.
 
 ## Structure
 
