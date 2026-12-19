@@ -1,0 +1,40 @@
+{
+  "dataset_name": "YearLens AI Synthetic Demo Dataset 2025",
+  "is_synthetic": true,
+  "target_year": 2025,
+  "notes": "All figures below are deterministically derived from the immutable files in backend/demo_data/. Never present this dataset as real personal data.",
+  "expected_files": [
+    "journal_2025.md",
+    "calendar_2025.ics",
+    "goals_and_milestones_2025.csv",
+    "expenses_2025.csv"
+  ],
+  "expected_summary": {
+    "distinct_source_count": 4,
+    "months_with_data_count": 10,
+    "missing_months": [7, 11],
+    "journal_entry_count": 10,
+    "calendar_event_count": 6,
+    "achievement_count": 4,
+    "goal_summary": {
+      "total": 6,
+      "completed": 3,
+      "postponed": 3,
+      "completion_rate": 0.5,
+      "repeatedly_postponed_goal_title": "Complete Spanish A2 course",
+      "repeatedly_postponed_occurrences": 3
+    },
+    "milestone_summary": {
+      "total": 4,
+      "completed": 3,
+      "completion_rate": 0.75
+    },
+    "expense_summary": {
+      "record_count": 9,
+      "records_with_valid_amount": 8,
+      "missing_amount_count": 1,
+      "single_currency_total_usd": 340.0
+    },
+    "total_records": 40
+  }
+}
