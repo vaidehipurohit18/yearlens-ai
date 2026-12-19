@@ -10,7 +10,8 @@ Every finding distinguishes:
 
 ## Repository Status
 
-**Current phase:** **Full-stack single-service app LIVE & VERIFIED** at **`https://yearlens-ai-api.onrender.com`** (Render Free plan — Phase 11 Part E: `21/21` live API/SPA/security checks PASS + `6/6` browser checks PASS). Ready for owner approval to begin **Phase 13 (Evaluator Preparation)**.
+**Current phase:** **Production LIVE & Competition-Ready (Phases 0–15 Complete)** at **`https://yearlens-ai-api.onrender.com`** (Render Free single-service FastAPI + React/TS/Vite/Tailwind).  
+See [Evaluator Guide](docs/EVALUATOR_GUIDE.md), [Final Readiness Report](docs/FINAL_READINESS_REPORT.md), and [Submission Package](submission/PROJECT_REPORT.md).
 
 ## Structure
 

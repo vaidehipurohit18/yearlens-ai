@@ -1,14 +1,11 @@
 # YearLens AI — Resume Prompt
 
-Use this prompt after owner approval to run **Phase 13 (Final Evaluator Readiness & Submission Package)**:
+Current repository state (**ALL PHASES 0–15 COMPLETE — SUBMISSION READY**):
 
-> Resume work on YearLens AI in `c:\Users\Vaidehi\Documents\Vaidehi\YearLens-AI`.
-> First read `docs/PROGRESS.md`, `docs/TEST_REPORT.md`, `docs/API_CONTRACT.md`, and `docs/SECURITY.md`.
-> Current state:
-> - **FULL-STACK SINGLE-SERVICE APP LIVE & VERIFIED** on Render Free plan: `https://yearlens-ai-api.onrender.com` (deployed commit `d0eac57388a3efe3bafded70c0dc7ecf02ab9b45`).
-> - Phase 11 Part E live production verification: **21/21 HTTP/API/Security PASS** + **6/6 read-only browser UI/routing PASS** (zero JS console errors, zero secret leaks, disposable test data cleaned up).
-> - Automated backend tests: `17/17 PASS`. Frontend build: `0` TS errors.
-> - Next checkpoint (awaiting owner approval): **Phase 13 — Final Evaluator Readiness** (run `scripts/bootstrap_evaluator.py` for `evaluator@yearlens.app` with generated strong random password handed securely to owner only, verify demo workspace & evaluator flow, finalize submission README/docs).
-> - Minor non-blocking polish items: `<button>` inside `<a>` in `NotFoundPage.tsx`; manual mobile check (`390x844`).
-> - NEVER print, log, commit, or document secrets, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs.
-> - Do NOT enable billing or use paid services.
+> YearLens AI in `c:\Users\Vaidehi\Documents\Vaidehi\YearLens-AI` is complete, live in production, and audited for competition submission.
+> - Production URL (single-service Render Free Web Service): `https://yearlens-ai-api.onrender.com`
+> - GitHub repo: `https://github.com/vaidehipurohit18/yearlens-ai` (`main`)
+> - Evaluator account: `evaluator@yearlens.app` (password stored locally in gitignored `EVALUATOR_CREDENTIALS.local.txt`; demo workspace `460ba54a-c286-4583-8f78-6334a13ae77a`, 4/4 files `completed`, 40 dated records, 0 undated).
+> - Read `docs/FINAL_READINESS_REPORT.md`, `docs/EVALUATOR_GUIDE.md`, `docs/TEST_REPORT.md`, and `submission/PROJECT_REPORT.md` for full verified state.
+> - Automated verification: `17/17` pytest, `0` TS/Vite build errors, `18/18` demo benchmark match, `21/21` live Render HTTP/API/SPA/Security checks PASS, `6/6` browser checks PASS, live evaluator login + Ask Your Year + isolation PASS.
+> - NEVER print, log, commit, or share secrets, `.env`, or `EVALUATOR_CREDENTIALS.local.txt`.

@@ -173,3 +173,22 @@ All disposable accounts, workspace resources, 4 disposable demo Storage objects,
 ### 8.3 Items Intentionally Not Forced Live
 - **Forced live Gemini quota exhaustion (`429`)**: **NOT TESTED** live to conserve free-tier quota (verified in automated unit test suite via mocked `AIQuotaExceededError`).
 - **Mobile drawer interaction (`390x844`)**: **NOT TESTED** in automated browser check (CSS responsive breakpoints & `Escape` handler implemented; manual phone check recommended before submission).
+
+## 9. Phase 13A & 13B — Demo Fix, Dataset Audit & Live Evaluator Verification (2026-12-19)
+### 9.1 Phase 13A — `journal_2025.md` Fix (`166688b`)
+- `journal_2025.md`: `raw=10, norm=10, undated=0, non_valid=0, status=completed` (**PASS**)
+- `calendar_2025.ics`: `raw=6, norm=6, undated=0, non_valid=0, status=completed` (**PASS**)
+- `goals_and_milestones_2025.csv`: `raw=15, norm=15, undated=0, non_valid=0, status=completed` (**PASS**)
+- `expenses_2025.csv`: `raw=9, norm=9, undated=0, non_valid=0, status=completed` (**PASS**)
+- `expected_results.json` diff: **`18/18 MATCH`**, `40` dated records, `0` undated.
+- `backend\.venv\Scripts\pytest.exe -v`: **`17 passed, 1 upstream warning, 0 failed`** in `13.09s`.
+
+### 9.2 Phase 13B — Live `evaluator@yearlens.app` Verification
+- Account created idempotently (was absent); strong random password written **only** to gitignored `EVALUATOR_CREDENTIALS.local.txt`.
+- Demo workspace ID: `460ba54a-c286-4583-8f78-6334a13ae77a` (`is_synthetic=True`).
+- `POST /api/v1/auth/login`: **`HTTP 200`** (**PASS**)
+- `GET /api/v1/uploads` (4 demo files): **ALL 4 `completed`** (`expenses_2025.csv`: `9`, `goals_and_milestones_2025.csv`: `15`, `calendar_2025.ics`: `6`, `journal_2025.md`: `10`) (**PASS**)
+- `GET /api/v1/analytics/summary`: `total=40, undated=0, sources=4, months=10, missing=[7, 11], usd=340.0` (**PASS**)
+- `GET /api/v1/insights`: `6` deterministic insights resolved (**PASS**)
+- `POST /api/v1/conversations/.../messages` (Ask Your Year live Gemini): **`PASS`** (`cls=FACT`, `cited=3`, `gemini-3.5-flash-lite`; smoke-check thread deleted afterward).
+- Cross-user isolation probe against evaluator demo workspace: `ws=404`, `insights=404` (**PASS**; disposable probe user deleted).

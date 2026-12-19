@@ -2,6 +2,17 @@
 
 All notable changes to the repository are recorded here.
 
+## [1.0.0] - 2026-12-19 (Phases 13–15: Demo Fix, Evaluator Bootstrap, Submission Package & Final Audit)
+### Fixed
+- `backend/demo_data/journal_2025.md`: Removed stray undated Markdown header lines so extraction emits exactly 10 dated entries (`0` undated) and `status=completed` (`18/18` `expected_results.json` match).
+- `.gitignore`: Added `*.local.txt` to ensure local evaluator credentials handoff file is never tracked.
+
+### Added
+- Bootstrapped `evaluator@yearlens.app` with strong random password stored strictly in local gitignored `EVALUATOR_CREDENTIALS.local.txt` and verified isolated demo workspace (`460ba54a-c286-4583-8f78-6334a13ae77a`), 4/4 `completed` files, 40 dated records, live Ask Your Year, and cross-user `404` isolation.
+- `docs/EVALUATOR_GUIDE.md` — judge login, walkthrough, and limitations guide (no passwords).
+- `docs/FINAL_READINESS_REPORT.md` — final Phase 15 security, reliability, and readiness audit.
+- `submission/` competition package: `PROJECT_REPORT.md`, `PRESENTATION_OUTLINE.md`, `PITCH_AND_DEMO_SCRIPT.md`, and `screenshots/live_deployed_register_page.png`.
+
 ## [0.5.1] - 2026-12-19 (Phase 11 Part E Live Single-Service Production Verification)
 ### Verified
 - Live single-service production deployment verified at `https://yearlens-ai-api.onrender.com` (commit `d0eac57388a3efe3bafded70c0dc7ecf02ab9b45`).
