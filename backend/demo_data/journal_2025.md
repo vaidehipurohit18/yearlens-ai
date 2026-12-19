@@ -1,8 +1,5 @@
-# Synthetic YearLens AI Journal & Reflections (2025)
-Note: This entire dataset is synthetic demonstration data.
-
 ## 2025-01-12 - Q1 Planning Reflection
-Outlined key priorities for 2025: ship the analytics portfolio project, build consistent running habits, and organize personal learning expenses. Decided to keep weekly check-ins lightweight.
+[Synthetic demo] Outlined key priorities for 2025: ship the analytics portfolio project, build consistent running habits, and organize personal learning expenses. Decided to keep weekly check-ins lightweight.
 
 ## 2025-02-08 - First Portfolio Prototype
 Finished the initial data ingestion script for the portfolio project. Early testing caught two date-formatting edge cases.
