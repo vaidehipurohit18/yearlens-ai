@@ -58,3 +58,4 @@ desktop.ini
 # Future frontend build output (if built locally)
 frontend/node_modules/
 frontend/dist/
+*.tsbuildinfo
