@@ -1,13 +1,15 @@
 # YearLens AI — Resume Prompt
 
-Use this prompt once the owner provides the live Render URL to complete Phase 9 verification:
+Use this prompt to start **Phase 10 (Frontend Development — React + TypeScript + Vite + Tailwind CSS)**:
 
 > Resume work on YearLens AI in `c:\Users\Vaidehi\Documents\Vaidehi\YearLens-AI`.
-> First read `docs/PROGRESS.md`, `docs/TEST_REPORT.md`, `docs/DECISIONS.md`, and `docs/SECURITY.md`.
+> First read `docs/PROGRESS.md`, `docs/TEST_REPORT.md`, `docs/API_CONTRACT.md`, `docs/SECURITY.md`, and `docs/DECISIONS.md`.
 > Current state:
-> - Backend complete, hardened (Phase 8), all live providers verified (Supabase PostgreSQL 17.12, Supabase private Storage `yearlens-private`, Gemini `gemini-3.5-flash-lite`), and 17/17 pytest passing.
-> - Phase 9 pre-deployment audit **PASSED** (`render.yaml` valid Free-tier Blueprint, no `preDeployCommand`, `generateValue: true` on `APP_SECRET_KEY`, `cookie_secure=True` in prod).
-> - **Awaiting**: Owner creates the Render Free Web Service (`yearlens-ai-api`) from `https://github.com/vaidehipurohit18/yearlens-ai` (`main`) and supplies the public `https://*.onrender.com` URL.
-> - Next: Verify live Render `/health`, `/docs`, `/openapi.json`, auth register/login/me/logout + CSRF, DB connectivity, Storage, and Gemini availability; record actual URL & results; push docs; then wait for approval before **Phase 10 (React + TypeScript + Vite + Tailwind frontend)**.
+> - **BACKEND COMPLETE & LIVE IN PRODUCTION**: `https://yearlens-ai-api.onrender.com` (Render Free Web Service, branch `main`).
+> - Supabase PostgreSQL 17.12 (`4baaccddef31 (head)`, 16/16 tables, 17/17 indexes), Supabase private Storage (`yearlens-private`, `public=False`, 10 MB limit), and Google Gemini (`gemini-3.5-flash-lite`) are ALL live-verified **PASS**.
+> - Phase 9 live API verification: **13/13 PASS** (auth, `HttpOnly`/`Secure`/`SameSite=lax` cookies, CSRF `403`/`200`, uploads, deterministic analytics, real Gemini insights/Ask Your Year/Reality Check/Year Ahead, PDF report signed download, logout, cross-user `404` isolation). Disposable test data cleaned up.
+> - Automated pytest suite: **17 passed, 0 failed**.
+> - Next phase (awaiting owner approval): **Phase 10 — Build the Hybrid Editorial + Analytical React + TypeScript + Vite + Tailwind CSS frontend** (warm ivory background, charcoal typography, muted terracotta accent, deep navy analytical color, stone secondary surfaces; zero purple/blue gradients, neon, or fake buttons), designed to build into `frontend/dist` and be served same-origin by FastAPI (`FRONTEND_DIST_DIR`).
+> - Remember: consume frozen `/api/v1/*` contract with `credentials: "include"` and in-memory `X-CSRF-Token` (never localStorage).
 > - NEVER print, log, commit, or document secrets, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs.
 > - Do NOT enable billing or use paid services.

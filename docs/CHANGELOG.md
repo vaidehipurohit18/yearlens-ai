@@ -2,6 +2,12 @@
 
 All notable changes to the repository are recorded here.
 
+## [0.3.0] - 2026-12-19 (Phase 9 Live Render Deployment & 13/13 E2E API Verification)
+### Verified
+- Live production backend deployed on Render Free plan at `https://yearlens-ai-api.onrender.com` (`status=ok`, `database=connected`, `supabase_storage_configured=true`, `gemini_configured=true`, `gemini_model=gemini-3.5-flash-lite`).
+- Verified **13/13 live end-to-end API steps** (`PASS`) including registration, login + `HttpOnly`/`Secure`/`SameSite=lax` cookie & CSRF enforcement (`403`/`200`), profile, workspace, CSV upload + private Storage + extraction, deterministic analytics, live Gemini insights/Ask Your Year/Reality Check/Year Ahead, ReportLab PDF report generation & 300s signed URL download, logout revocation (`401`), and cross-user isolation (`404`).
+- Safely deleted all disposable test resources, Storage files, and 2 temporary user accounts.
+
 ## [0.2.1] - 2026-12-19 (Phase 9 Render Pre-Deployment Audit)
 ### Verified
 - Validated `render.yaml` YAML syntax and Free-tier Blueprint settings (`yearlens-ai-api`, `plan: free`, `rootDir: backend`, `PYTHON_VERSION=3.12.7`, no `preDeployCommand`, `startCommand` runs `alembic upgrade head && uvicorn ... --proxy-headers --forwarded-allow-ips='*'`).

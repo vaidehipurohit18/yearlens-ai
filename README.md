@@ -10,7 +10,7 @@ Every finding distinguishes:
 
 ## Repository Status
 
-**Current phase:** Backend complete, hardened, and live-verified against Supabase PostgreSQL 17.12, Supabase private Storage (`yearlens-private`), and Gemini (`gemini-3.5-flash-lite`). Render Free-tier deployment (`render.yaml`) audited and awaiting live service URL.  
+**Current phase:** Backend **live in production** on Render Free tier (`https://yearlens-ai-api.onrender.com`) — Supabase PostgreSQL 17.12, private Storage (`yearlens-private`), and Gemini (`gemini-3.5-flash-lite`) verified **13/13 PASS** live (`17/17` pytest passing).  
 Frontend implementation (React, TypeScript, Vite, Tailwind CSS) is intentionally deferred to Phase 10.
 
 ## Structure

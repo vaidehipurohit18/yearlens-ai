@@ -66,8 +66,27 @@ Known warning (upstream, non-blocking):
 - Zero credentials, DB URLs with passwords, API keys, service-role keys, session tokens, or signed URLs appear in tracked files or docs.
 - Local `.env` remains gitignored and untracked.
 
-## 5. Phase 9 — Render Pre-Deployment Audit (2026-12-19)
-- `render.yaml` YAML validity & Free-tier config: **PASS** (`yearlens-ai-api`, `plan: free`, `rootDir: backend`, `PYTHON_VERSION=3.12.7`, no `preDeployCommand`, `startCommand` runs `alembic upgrade head && uvicorn ... --proxy-headers --forwarded-allow-ips='*'`, `healthCheckPath: /health`).
-- Production `Settings.validate_production_secrets()` (with dummy non-secret inputs): **PASS** (empty issues list when valid, catches weak `APP_SECRET_KEY`, enables `cookie_secure=True`).
-- ASGI app import (`app.main:app`): **PASS** (`YearLens AI API v0.1.0`).
-- Live Render URL verification (`/health`, `/docs`, `/openapi.json`, auth/CSRF, DB, Storage, Gemini): **NOT TESTED** (awaiting owner manual Render service creation and public URL).
+## 5. Phase 9 — Render Deployment & Live API Verification (2026-12-19)
+**Production URL**: `https://yearlens-ai-api.onrender.com`  
+**Owner-confirmed baseline**: `GET /health` -> `status=ok`, `env=production`, `database=connected`, `supabase_storage_configured=true`, `gemini_configured=true`, `gemini_model=gemini-3.5-flash-lite`; `GET /docs` and `GET /openapi.json` accessible.
+
+### Live End-to-End Workflow Results — **13 PASS, 0 FAIL, 0 BLOCKED**
+Executed using disposable accounts and synthetic data only; **all temporary records, private Storage objects, workspace, and both disposable user rows were cleaned up**.
+
+| Step | Check | HTTP Status | Status | Result (Non-Secret) |
+|---|---|---|---|---|
+| 1 | Register disposable account | `201` | **PASS** | User created with auto-created default workspace. |
+| 2 | Login + cookie flags + CSRF | `login=200`, `no_csrf=403`, `with_csrf=200` | **PASS** | `HttpOnly=True`, `Secure=True`, `SameSite=lax`. |
+| 3 | Get authenticated user profile | `200` | **PASS** | Returned updated profile matching authenticated session. |
+| 4 | Create workspace | `201` | **PASS** | Workspace created for target year `2025`. |
+| 5 | Upload CSV + extract + private Storage | `upload=201`, `records=200` | **PASS** | `processing_status=completed`, `record_count=4`, `fetched=4`. |
+| 6 | Run deterministic analytics | `200` | **PASS** | `total=4`, `achievements=1`, `postponed=2`, `expense_usd=45.0`, `months=12`. |
+| 7 | Generate evidence-linked insights (live Gemini) | `200` | **PASS** | `ai_status=completed`, `gemini-3.5-flash-lite`, `total_insights=9`, `gemini_insights=3`, `gemini_evidence_links=4`. |
+| 8 | Ask Your Year (live Gemini) | `conv=201`, `msg=201` | **PASS** | `cls=FACT`, `cited=3`, grounded answer mentioning postponed Spanish A2 & `$45`, tokens `1254+257`. |
+| 9 | Reality Check challenge & reassessment | `201` | **PASS** | `status=reassessed`, `revised_cls=FACT`, `user_context_verified_as_source=False`. |
+| 10 | Generate Year Ahead plan (live Gemini) | `201` | **PASS** | `priorities=2`, `milestones=2`, `ref_insights=5`. |
+| 11 | Generate & download PDF report | `gen=201`, `sign=200`, `pdf_get=200` | **PASS** | `8954` bytes stored & downloaded, `%PDF-` magic confirmed, `expires_in=300s` (signed URL redacted). |
+| 12 | Logout & session invalidation | `logout=200`, `me_after=401` | **PASS** | Session revoked and cookie cleared. |
+| 13 | Cross-user workspace/resource isolation | `404` on all 4 probes | **PASS** | Foreign `workspace`, `upload`, `insight`, and `report_dl` all denied with `404`. |
+
+**Cleanup verified**: Temp PDF report (`200`), temp CSV upload + private Storage object (`200`), temp conversation (`200`), temp plan (`200`), temp workspace (`200`), and `2` disposable user rows deleted. Evaluator account and schema untouched.
